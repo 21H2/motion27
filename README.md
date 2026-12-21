@@ -361,3 +361,5 @@ After a build, `npm run profile` runs seven interrupted shared-element launches 
 ## Limits
 
 The library implements independent UI motion inspired by the audited phone and tablet transition behavior. The current set includes 27 reusable presets. Native compositing and additional device-specific behaviors require validation. It is unaffiliated with Apple. The audit identifies which sequences were sampled. Timings and geometry vary by device, app state and gesture. The demo does not emulate full apps or the OS. Browsers differ in their support for displacement maps and backdrop filters. Verify the result on the devices you ship to.
+
+The website layout is adapted from [Motion Primitives](https://github.com/ibelick/motion-primitives) by ibelick under the MIT license. Its notice is retained in the demo source and built website. Motion 27 supplies the preview components and motion engine.

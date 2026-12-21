@@ -3,8 +3,6 @@ import {
   ArrowUpRight,
   ArrowDown,
   ArrowRight,
-  Check,
-  Copy,
   Search,
   X,
   Volume2,
@@ -13,9 +11,9 @@ import {
   Bookmark,
   UserRound,
   Menu,
-  Layers,
-  Hand,
-  Code2,
+  Moon,
+  Sun,
+  RotateCw,
 } from 'lucide-react'
 import {
   GlassSwitch,
@@ -36,12 +34,12 @@ import { glassEntries, GlassPreview, initialGlass, type GlassId } from './glassP
 
 import { Icon } from './art'
 import { GeniePhone } from './GeniePhone'
+import githubMark from './media/github.svg'
 import dusk from './media/dusk.jpg'
 import './site.css'
-import './editorial.css'
+import './motionPrimitives.css'
 
 const npmURL = 'https://www.npmjs.com/package/@mushe/motion27'
-const command = 'npm i @mushe/motion27'
 export function Wordmark() {
   return (
     <a href="?" className="m-logo" aria-label="Motion 27 home">
@@ -61,35 +59,14 @@ export function Wordmark() {
     </a>
   )
 }
-function CopyInstall() {
-  const [status, set] = useState(''),
-    timer = useRef(0)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(command)
-      set('Copied!')
-    } catch {
-      const el = document.createElement('textarea')
-      el.value = command
-      document.body.append(el)
-      el.select()
-      set(document.execCommand('copy') ? 'Copied!' : 'Select to copy')
-      el.remove()
-    }
-    clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => set(''), 1900)
-  }
-  return (
-    <button className="m-install" aria-label="Copy install command" onClick={copy}>
-      <span>{command}</span>
-      {status === 'Copied!' ? <Check size={16} /> : <Copy size={16} />}
-      <small role="status">{status}</small>
-    </button>
-  )
-}
 type AudioProps = { volume: number; change: (v: number) => void }
-function Header({ filter, volume, change }: AudioProps & { filter: (s: string) => void }) {
+function Header({
+  filter,
+  volume,
+  change,
+  dark,
+  toggleTheme,
+}: AudioProps & { filter: (s: string) => void; dark: boolean; toggleTheme: () => void }) {
   const [panel, open] = useState('')
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -130,11 +107,23 @@ function Header({ filter, volume, change }: AudioProps & { filter: (s: string) =
             Liquid Glass
           </a>
           <a href="?playground=launch&docs=1">Docs</a>
-          <a href="https://github.com/21H2/motion27" target="_blank" rel="noreferrer">
-            <Code2 size={15} /> GitHub <ArrowUpRight size={12} />
-          </a>
         </div>
         <div className="m-nav-actions">
+          <a
+            className="mp-github"
+            href="https://github.com/21H2/motion27"
+            aria-label="View source on GitHub"
+          >
+            <img src={githubMark} width="16" height="16" alt="" />
+          </a>
+          <button
+            className="mp-theme"
+            aria-label="Toggle theme"
+            aria-pressed={dark}
+            onClick={toggleTheme}
+          >
+            {dark ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
           <button
             aria-label="Volume controls"
             aria-expanded={panel === 'volume'}
@@ -143,9 +132,7 @@ function Header({ filter, volume, change }: AudioProps & { filter: (s: string) =
           >
             {volume ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
-          <a className="m-lab" href="?playground=launch">
-            Playground <ArrowUpRight size={15} />
-          </a>
+
           <button
             className="m-menu"
             aria-label="Navigation"
@@ -164,175 +151,40 @@ function Header({ filter, volume, change }: AudioProps & { filter: (s: string) =
     </div>
   )
 }
+// Layout adapted from ibelick/motion-primitives (MIT). See vendor/motion-primitives/LICENSE.
 function Hero(props: AudioProps) {
   return (
-    <section className="m-hero m-wrap">
-      <div className="m-copy">
-        <a className="m-release" href="https://github.com/21H2/motion27/releases/tag/v0.7.0">
-          <span>0.7.0</span> Introducing Liquid Glass <ArrowUpRight size={13} />
-        </a>
-        <h1>
-          Motion that <br />
-          <span>feels right.</span>
-        </h1>
-        <p>
-          Bring the feel of iOS to your React interface. Curved Genie transitions, fluid glass, and
-          springs that follow your touch.
-        </p>
-        <div className="m-call">
-          <a className="m-blue" href="#components">
-            Explore components <ArrowDown size={15} />
+    <>
+      <section className="mp-intro">
+        <div>
+          <h1>UI kit to make beautiful, animated interfaces, faster.</h1>
+          <p>
+            Beautifully designed iOS motion components. Easy to integrate. Customizable. Open Source.
+            Built for engineers and designers.
+          </p>
+        </div>
+        <div className="mp-intro-actions">
+          <a href="?playground=launch&docs=1">
+            Explore Docs <ArrowRight size={16} />
           </a>
-          <a className="m-getstarted" href="#start">
-            Get started <ArrowRight size={15} />
+          <a href="https://github.com/21H2/motion27">
+            <img src={githubMark} width="16" height="16" alt="" /> View on GitHub
           </a>
         </div>
-        <CopyInstall />
-        <div className="m-hero-note">
-          <span /> Open source. Built for React.
+        <span>45 interactive examples for React.</span>
+      </section>
+      <section className="mp-showcase mp-phone-showcase">
+        <div className="mp-example">
+          <GeniePhone {...props} />
         </div>
-      </div>
-      <div className="m-live">
-        <div className="m-live-title">
-          <span>
-            <i /> Interactive demo
-          </span>
-          <code>AppTransition</code>
+        <div className="mp-example-caption">
+          <a href="?playground=launch">
+            Genie opening &amp; closing <ArrowUpRight size={13} />
+          </a>
+          <span>Tap an app. Swipe up, even mid-launch.</span>
         </div>
-        <GeniePhone {...props} />
-        <p className="m-demo-hint">
-          <Hand size={15} /> Tap an app. Swipe up, even mid-launch.
-        </p>
-      </div>
-    </section>
-  )
-}
-function Foundations() {
-  return (
-    <div className="m-foundations m-wrap">
-      <div>
-        <Layers size={19} />
-        <span>
-          <strong>27 motion presets</strong>
-          <small>From a press to a full transition.</small>
-        </span>
-      </div>
-      <div>
-        <Hand size={19} />
-        <span>
-          <strong>Follow the gesture</strong>
-          <small>Distance, direction, and momentum.</small>
-        </span>
-      </div>
-      <div>
-        <Code2 size={19} />
-        <span>
-          <strong>Compose in React</strong>
-          <small>Your content. Your components.</small>
-        </span>
-      </div>
-    </div>
-  )
-}
-const recipes = {
-  Genie: `import { useRef } from 'react'
-import { AppTransition, useAppLauncher } from '@mushe/motion27'
-import '@mushe/motion27/styles.css'
-
-export function Example() {
-  const icon = useRef<HTMLButtonElement>(null)
-  const app = useAppLauncher()
-
-  return (
-    <div {...app.bind} style={{ position: 'relative', height: 500, touchAction: 'none' }}>
-      <button ref={icon} onClick={app.launch}>Open</button>
-      <AppTransition source={icon} {...app.transition}>
-        <button onClick={app.close}>Close</button>
-      </AppTransition>
-    </div>
-  )
-}`,
-  Glass: `import { GlassScene, GlassSwitch } from '@mushe/motion27'
-import '@mushe/motion27/styles.css'
-
-export function Example() {
-  return (
-    <GlassScene appearance="light">
-      <GlassSwitch
-        label="Notifications"
-        defaultChecked
-        onCheckedChange={console.log}
-      />
-    </GlassScene>
-  )
-}`,
-}
-function Quickstart() {
-  const [tab, setTab] = useState<keyof typeof recipes>('Genie')
-  const [copied, setCopied] = useState(false)
-  const timeout = useRef(0)
-  useEffect(() => () => clearTimeout(timeout.current), [])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(recipes[tab])
-      setCopied(true)
-      clearTimeout(timeout.current)
-      timeout.current = window.setTimeout(() => setCopied(false), 1600)
-    } catch {
-      setCopied(false)
-    }
-  }
-  return (
-    <section id="start" className="m-start m-wrap">
-      <div className="m-start-copy">
-        <span className="m-kicker">A familiar way to build</span>
-        <h2>
-          Your UI.
-          <br />A little more alive.
-        </h2>
-        <p>
-          Install the package, import a component, and make it yours. Each preview includes a working
-          React example.
-        </p>
-        <CopyInstall />
-        <a className="m-textlink" href="?playground=launch&docs=1">
-          Read the documentation <ArrowUpRight size={15} />
-        </a>
-      </div>
-      <div className="m-codebox">
-        <div className="m-codehead">
-          <div role="tablist" aria-label="React examples">
-            {(['Genie', 'Glass'] as const).map((name) => (
-              <button
-                key={name}
-                role="tab"
-                aria-selected={name === tab}
-                onClick={() => {
-                  setTab(name)
-                  setCopied(false)
-                }}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <button onClick={copy} aria-label="Copy React example">
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            <span role="status">{copied ? 'Copied' : 'Copy'}</span>
-          </button>
-        </div>
-        <pre role="tabpanel" aria-label={tab + ' React example'}>
-          <code>
-            {recipes[tab].split('\n').map((line, i) => (
-              <span className="m-codeline" key={i}>
-                <i aria-hidden>{i + 1}</i>
-                <span data-import={line.startsWith('import') || undefined}>{line || ' '}</span>
-              </span>
-            ))}
-          </code>
-        </pre>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }
 const categories = ['All', 'Liquid Glass', ...groups.map((g) => g.title)]
@@ -487,6 +339,7 @@ function MiniGlass({ id }: { id: GlassId }) {
 function Tile({ entry, audio }: { entry: Example; audio: AudioProps }) {
   const node = useRef<HTMLDivElement>(null)
   const [show, mount] = useState(false)
+  const [replay, retrigger] = useState(0)
   useEffect(() => {
     const frame = node.current!
     const resize = new ResizeObserver(([entry]) =>
@@ -515,16 +368,25 @@ function Tile({ entry, audio }: { entry: Example; audio: AudioProps }) {
   return (
     <article className="m-card" data-kind={entry.group}>
       <div ref={node} className="m-visual" data-demo={entry.id}>
-        {show &&
-          (entry.glass === 'volume' ? (
-            <GlassVolume label="Volume" value={audio.volume} onValueChange={audio.change} />
-          ) : entry.glass ? (
-            <MiniGlass id={entry.glass} />
-          ) : entry.id === 'launch' ? (
-            <MiniGenie />
-          ) : (
-            <MiniMotion id={entry.preset!} />
-          ))}
+        <button
+          className="mp-replay"
+          aria-label={'Replay ' + entry.title}
+          onClick={() => retrigger((v) => v + 1)}
+        >
+          <RotateCw size={16} />
+        </button>
+        <div className="mp-preview-content" key={replay}>
+          {show &&
+            (entry.glass === 'volume' ? (
+              <GlassVolume label="Volume" value={audio.volume} onValueChange={audio.change} />
+            ) : entry.glass ? (
+              <MiniGlass id={entry.glass} />
+            ) : entry.id === 'launch' ? (
+              <MiniGenie />
+            ) : (
+              <MiniMotion id={entry.preset!} />
+            ))}
+        </div>
       </div>
       <a href={entry.href} className="m-card-title">
         <span>
@@ -541,6 +403,7 @@ function Tile({ entry, audio }: { entry: Example; audio: AudioProps }) {
   )
 }
 export function Site() {
+  const [dark, setDark] = useState(false)
   const [category, filter] = useState('All')
   const [query, search] = useState('')
   const [limit, more] = useState(12)
@@ -574,20 +437,17 @@ export function Site() {
     return () => window.removeEventListener('keydown', focus)
   }, [])
   return (
-    <div className="m-site">
-      <Header filter={select} volume={volume} change={change} />
+    <div className={'m-site mp-site' + (dark ? ' mp-dark' : '')}>
+      <Header
+        filter={select}
+        volume={volume}
+        change={change}
+        dark={dark}
+        toggleTheme={() => setDark(!dark)}
+      />
       <Hero volume={volume} change={change} />
-      <Foundations />
       <section className="m-directory" id="components">
         <div className="m-wrap">
-          <div className="m-sectionhead">
-            <div>
-              <span className="m-kicker">The collection</span>
-              <h2>Small details. Big difference.</h2>
-              <p>Explore the components. Touch, drag, and make them move.</p>
-            </div>
-            <span className="m-total">45 interactive examples</span>
-          </div>
           <div className="m-bar">
             <div className="m-filters" aria-label="Component categories">
               {categories.map((c) => (
@@ -639,7 +499,6 @@ export function Site() {
           )}
         </div>
       </section>
-      <Quickstart />
       <div className="m-bottom m-wrap">
         <Wordmark />
         <a href="?playground=launch">

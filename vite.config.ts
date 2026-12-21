@@ -13,6 +13,7 @@ export default defineConfig({
           'demo/media/FONT-LICENSE.txt',
           'demo/media/MONO-LICENSE.txt',
           'demo/media/sources.txt',
+          'demo/vendor/motion-primitives/LICENSE',
         ]
           .map((path) => readFileSync(path, 'utf8').replace(/--+/g, '—'))
           .join('\n')

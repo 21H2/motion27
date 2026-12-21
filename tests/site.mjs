@@ -26,7 +26,7 @@ try {
   const button = (name) => page.getByRole('button', { name, exact: true })
   const slider = (name) => page.getByRole('slider', { name, exact: true })
   await page.evaluate(() => document.fonts.ready)
-  assert.ok(await page.evaluate(() => document.fonts.check('500 26px Geist')))
+  assert.ok(await page.evaluate(() => document.fonts.check('500 26px \"Inter Variable\"')))
   const screen = page.locator('.gp-frame .screen')
   const icons = screen.locator('.home .app-icon img')
   assert.equal(await icons.count(), 20)
@@ -45,15 +45,19 @@ try {
   const waitPhone = async (state) =>
     page.locator('.gp-frame .screen[data-state="' + state + '"]').waitFor()
   const state = () => screen.getAttribute('data-state')
-  const bounds = await screen.boundingBox()
-  const x = bounds.x + bounds.width / 2
-  const bottom = bounds.y + bounds.height * 0.96
+  await screen.scrollIntoViewIfNeeded()
+  let bounds = await screen.boundingBox()
+  let x = bounds.x + bounds.width / 2
+  let bottom = bounds.y + bounds.height * 0.96
   const warp = screen.locator('.m27-warp')
   // Catch an opening from a separate press, before it has filled the screen.
   await button('0.25×').click()
   await button('Try Genie').click()
   await screen.locator('feDisplacementMap').waitFor({ state: 'attached' })
   assert.equal(await state(), 'opening')
+  bounds = await screen.boundingBox()
+  x = bounds.x + bounds.width / 2
+  bottom = bounds.y + bounds.height * 0.96
   await page.mouse.move(x, bottom)
   await page.mouse.down()
   await page.mouse.move(x - 3, bottom - 14)
@@ -91,6 +95,8 @@ try {
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   const touch = (type, x, y) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  await screen.scrollIntoViewIfNeeded()
+  const gestureScroll = await page.evaluate(() => scrollY)
   const tile = await button('Open Phone').boundingBox()
   assert.ok(tile.y + tile.height < 844)
   const tx = tile.x + tile.width / 2,
@@ -113,7 +119,7 @@ try {
   await waitPhone('held')
   await touch('touchEnd')
   await waitPhone('home')
-  assert.equal(await page.evaluate(() => scrollY), 0)
+  assert.equal(await page.evaluate(() => scrollY), gestureScroll)
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
   await page.setViewportSize({ width: 1360, height: 920 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -140,7 +146,7 @@ try {
   assert.equal(await slider('Track level').inputValue(), '0.9375')
   await button('Close app').click()
   await waitPhone('home')
-  await page.locator('.m-blue').click()
+  await page.locator('.m-links').getByRole('link', { name: 'Components', exact: true }).click()
   assert.equal(await page.locator('.m-card .m27-volume input').inputValue(), '0.9375')
   assert.ok(
     await page.locator('.m-icon .app-icon').evaluate((el) => el.offsetWidth > 0 && el.offsetHeight > 0),
@@ -178,7 +184,7 @@ try {
       .then((s) => s.startsWith('Liquid Glass')),
     true,
   )
-  await page.locator('.m-card-title').filter({hasText:'Volume slider'}).click()
+  await page.locator('.m-card-title').filter({ hasText: 'Volume slider' }).click()
   await page.locator('.studio').waitFor()
   assert.ok(page.url().endsWith('?glass=volume'))
   assert.deepEqual(errors, [])
