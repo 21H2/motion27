@@ -1,0 +1,223 @@
+.gallery-preview.component-preview {
+  .gallery-stage {
+    width: min(100%, 554px);
+    height: min(100%, 405px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .gallery-stage.compact {
+    width: min(100%, 350px);
+    height: min(100%, 377px);
+  }
+  .artwork-card {
+    background: linear-gradient(130deg, #26242f, #1c1b23);
+    color: white;
+    border-radius: 26px;
+    box-shadow:
+      0 26px 60px -19px #060511bd,
+      0 0 0 1px #fff2,
+      inset 0 1px 0 #ffffff0d;
+    border: 0;
+    padding: 8px;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .gallery-art {
+    position: relative;
+    overflow: hidden;
+    border-radius: 19px;
+    background: #3b2f57;
+  }
+  .gallery-art img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .favorite,
+  .gallery-nav,
+  .gallery-counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    color: #fff;
+    border: 1px solid #ffffff33;
+    background: linear-gradient(#ffffff0f, #00000014), #100a292b;
+    backdrop-filter: blur(14px);
+    border-radius: 28px;
+    box-shadow:
+      0 2px 6px #10033610,
+      inset 0 1px 0 #ffffff0a;
+  }
+  .gallery-counter {
+    left: 17px;
+    top: 17px;
+    font-size: 11px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    gap: 7px;
+    padding: 7px 11px;
+    color: #fffb;
+  }
+  .gallery-counter span {
+    color: #fff;
+  }
+  .gallery-counter i {
+    width: 19px;
+    height: 1px;
+    background: #fff8;
+  }
+  .favorite {
+    right: 15px;
+    top: 15px;
+    width: 36px;
+    height: 36px;
+  }
+  .favorite[aria-pressed='true'] {
+    color: #ffabc1;
+    background: #4d145563;
+  }
+  .gallery-nav {
+    bottom: 14px;
+    right: 15px;
+    overflow: hidden;
+  }
+  .gallery-nav button {
+    width: 37px;
+    height: 33px;
+  }
+  .gallery-nav button + button {
+    border-left: 1px solid #ffffff2b;
+  }
+  .gallery-nav button:hover,
+  .favorite:hover {
+    background-color: #ffffff26;
+  }
+  .gallery-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 15px 14px 17px;
+    gap: 6px;
+  }
+  .gallery-detail h2 {
+    font-size: 22px;
+    font-weight: 570;
+    letter-spacing: -0.85px;
+  }
+  .gallery-detail p {
+    font-size: 12px;
+    color: #b3b0c0;
+    margin-top: 5px;
+  }
+  .gallery-detail p span {
+    margin: 0 4px;
+  }
+  .m27-expand-trigger {
+    background: #fafafa;
+    color: #1d192a;
+    letter-spacing: -0.25px;
+    font-size: 14px;
+    font-weight: 610;
+    padding: 0 21px;
+    height: 44px;
+    box-shadow:
+      inset 0 1px 0 white,
+      0 3px 8px #0002;
+  }
+  .m27-expand-trigger:hover {
+    background: white;
+    box-shadow: 0 2px 14px #b398ff45;
+  }
+  .m27-expand-dim {
+    background: rgb(7 5 20 / 48%);
+    backdrop-filter: blur(7px);
+  }
+  .download-picker {
+    width: min(100%, 344px);
+    --m27-panel: #fafafa;
+    --m27-padding: 20px;
+    color: #201d2a;
+  }
+  .picker-heading,
+  .size-options button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .picker-heading h3 {
+    font-size: 18px;
+    letter-spacing: -0.6px;
+    font-weight: 640;
+  }
+  .picker-heading button {
+    background: #211a3410;
+    border-radius: 50%;
+    width: 29px;
+    height: 29px;
+  }
+  .size-options {
+    display: grid;
+    gap: 4px;
+    margin: 15px 0;
+  }
+  .size-options button {
+    gap: 11px;
+    font-size: 13px;
+    padding: 13px 12px;
+    border-radius: 13px;
+    color: #706c7d;
+  }
+  .size-options button:hover {
+    background: #19172b09;
+  }
+  .size-options button[aria-pressed='true'] {
+    background: #e6f2ff;
+    color: #007aff;
+  }
+  .size-options b {
+    font-weight: 620;
+    letter-spacing: -0.3px;
+    color: #211c2a;
+  }
+  .size-options span {
+    margin-left: auto;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .size-options button[aria-pressed='false'] svg:last-child {
+    opacity: 0;
+  }
+  .save-file {
+    height: 44px;
+    background: #007aff;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 24px;
+    width: 100%;
+  }
+  @container (max-width: 380px) {
+    .gallery-detail {
+      padding: 16px 8px 11px;
+    }
+    .gallery-detail h2 {
+      font-size: 19px;
+    }
+    .gallery-detail p {
+      font-size: 11px;
+    }
+    .m27-expand-trigger {
+      padding: 0 14px;
+      height: 40px;
+      font-size: 13px;
+    }
+    .download-picker {
+      --m27-padding: 15px;
+    }
+    .size-options button {
+      gap: 6px;
+      padding-inline: 8px;
+    }
+  }
+}

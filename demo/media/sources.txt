@@ -1,0 +1,35 @@
+ridge https://images.unsplash.com/photo-1469474968028-56623f02e42e
+valley https://images.unsplash.com/photo-1470770841072-f978cf4d019e
+dusk https://images.unsplash.com/photo-1519681393784-d120267933ba
+dawn https://images.unsplash.com/photo-1470252649378-9c29740c9fa8
+
+Apple app icons © Apple Inc. — https://www.apple.com/apps/
+FaceTime https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/facetime_chiclet__dkfd0tacahua_xlarge_2x.png
+Calendar https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/calendar_chiclet__c1v02zaw5vgy_xlarge_2x.png
+Camera https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/camera_chiclet__durqmihra2s2_xlarge_2x.png
+Mail https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/mail_chiclet__s40xvfy4twyu_xlarge_2x.png
+Notes https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/notes_chiclet__clow1nl1x7bm_xlarge_2x.png
+Reminders https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/reminders_chiclet__egnksg9gd4ya_xlarge_2x.png
+Clock https://www.apple.com/v/apps/f/images/overview/apps/tier2/clock_chiclet__rmcv0em78d6e_large_2x.png
+Maps https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/maps_chiclet__b825c0yhl64i_xlarge_2x.png
+Weather https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/weather_chiclet__85gxx6e7lnmm_xlarge_2x.png
+Books https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/books_chiclet__f93jz5f4tmmy_xlarge_2x.png
+Health https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/health_chiclet__ff5zpcq1nze6_xlarge_2x.png
+Wallet https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/wallet_chiclet__el32h31wrdm6_xlarge_2x.png
+Settings https://www.apple.com/v/apps/f/images/overview/apps/tier2/settings_chiclet__dr80i4otdb6u_large_2x.png
+Files https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/files_chiclet__csi48qoljj8m_xlarge_2x.png
+Podcasts https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/podcasts_chiclet__faovcb48n5ua_xlarge_2x.png
+Music https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/music_chiclet__exy1t5wu2zki_xlarge_2x.png
+Phone https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/phone_chiclet__f1brppw3aqy6_xlarge_2x.png
+Safari https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/safari_chiclet__ervigamv5qye_xlarge_2x.png
+Messages https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/messages_chiclet__f8bzind6fdqy_xlarge_2x.png
+Photos https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/photos_chiclet__cs6rufbxntqq_xlarge_2x.png
+TV https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/tv_chiclet__ferr96ys58qe_xlarge_2x.png
+Calculator https://www.apple.com/v/apps/f/images/overview/apps/tier2/calculator_chiclet__f35da2cpbm6a_large_2x.png
+Shortcuts https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/shortcuts_chiclet__dexircp9ahm6_xlarge_2x.png
+Voice Memos https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/voice_memos_chiclet__f0y0h6dh2qaa_xlarge_2x.png
+
+Apple status indicators © Apple Inc. — https://support.apple.com/guide/iphone/learn-the-meaning-of-iphone-status-icons-iphef7bb57dc/ios
+battery https://ipcdn-web.apple.com/assets/v2/web/36f46c4b-57fe-45ff-bc07-df702d039bec
+wifi https://ipcdn-web.apple.com/assets/v2/web/5606f8e0-c9d2-4096-86f7-14c45b7a5c03
+cellular https://ipcdn-web.apple.com/assets/v2/web/765ea315-bfc7-4d10-b54b-a2fb2540ce2d

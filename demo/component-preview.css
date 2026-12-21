@@ -1,0 +1,158 @@
+.component-preview {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  color: #202a27;
+  color-scheme: light;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+}
+.component-preview {
+  .icon-button {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    flex: none;
+    color: #66736b;
+    display: grid;
+    place-items: center;
+  }
+  .icon-button:hover {
+    background: #e9eee9;
+    color: #233b31;
+  }
+  .example-stage {
+    width: min(100%, 680px);
+    height: min(100%, 422px);
+    min-width: 0;
+    transition: none;
+    display: grid;
+    place-items: stretch;
+  }
+  .example-stage.compact {
+    width: min(100%, 360px);
+  }
+  .example-workspace {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    box-shadow: 0 16px 45px #47625426;
+    border: 1px solid #dce2d9;
+    border-radius: 15px;
+    overflow: hidden;
+    isolation: isolate;
+    container-type: inline-size;
+  }
+  .tile {
+    height: 100%;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    color: #467052;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+  }
+  .tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .project {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    color: #25352b;
+    padding: 21px 24px 26px;
+    overflow: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .eyebrow {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    color: #809382;
+  }
+  .project-top h2 {
+    font-size: 26px;
+    font-weight: 640;
+    letter-spacing: -1px;
+    margin-top: 4px;
+  }
+  .project-cover {
+    height: 110px;
+    flex: none;
+    border-radius: 9px;
+    background: #dce6ce;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    padding: 0;
+    color: #426348;
+  }
+  .project-cover span {
+    font-size: 67px;
+    line-height: 0.8;
+    font-family: Georgia, serif;
+  }
+  .project-cover small {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .project-body > strong {
+    font-size: 13px;
+  }
+  .project-body p {
+    font-size: 11px;
+    color: #7c897e;
+    line-height: 1.5;
+    margin: 6px 0 11px;
+  }
+  .project-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid #edf0eb;
+    font-size: 11px;
+    color: #54645a;
+  }
+  .project-row span {
+    flex: 1;
+  }
+  .gesture-handle {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 25px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    gap: 4px;
+    color: #9ba69e;
+    touch-action: none;
+  }
+  .gesture-handle span {
+    height: 4px;
+    border-radius: 10px;
+  }
+  .example-workspace button {
+    font-family: inherit;
+  }
+}

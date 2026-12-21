@@ -1,0 +1,190 @@
+import { chromium } from 'playwright'
+import { resolve } from 'node:path'
+import assert from 'node:assert/strict'
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+try {
+  const page = await browser.newPage({ viewport: { width: 1360, height: 920 } })
+  page.setDefaultTimeout(9000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const url = 'http://localhost:5119/'
+  await page.route(url + '**', (r) =>
+    r.fulfill({ contentType: 'text/html', path: resolve('playground-dist/index.html') }),
+  )
+  await page.addInitScript(() => {
+    // Test audio rendering without needing a sound device or access to system audio.
+    Object.defineProperty(window, 'OffscreenCanvas', { value: undefined })
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer?.getChannelData(0).some((v) => Math.abs(v) > 0.005))
+        window.audibleLoops = (window.audibleLoops || 0) + 1
+      return start.apply(this, args)
+    }
+  })
+  await page.goto(url)
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const slider = (name) => page.getByRole('slider', { name, exact: true })
+  await page.evaluate(() => document.fonts.ready)
+  assert.ok(await page.evaluate(() => document.fonts.check('500 26px Geist')))
+  const screen = page.locator('.gp-frame .screen')
+  const icons = screen.locator('.home .app-icon img')
+  assert.equal(await icons.count(), 20)
+  const images = await icons.evaluateAll(async (nodes) =>
+    Promise.all(
+      nodes.map(async (img) => {
+        await img.decode()
+        if (!img.naturalWidth || !img.offsetWidth) throw new Error('Missing app artwork')
+        return img.currentSrc
+      }),
+    ),
+  )
+  assert.equal(new Set(images).size, 20)
+  assert.equal(await screen.locator('.status-indicators image').count(), 3)
+  assert.equal(await screen.locator('.wallpaper').count(), 0)
+  const waitPhone = async (state) =>
+    page.locator('.gp-frame .screen[data-state="' + state + '"]').waitFor()
+  const state = () => screen.getAttribute('data-state')
+  const bounds = await screen.boundingBox()
+  const x = bounds.x + bounds.width / 2
+  const bottom = bounds.y + bounds.height * 0.96
+  const warp = screen.locator('.m27-warp')
+  // Catch an opening from a separate press, before it has filled the screen.
+  await button('0.25×').click()
+  await button('Try Genie').click()
+  await screen.locator('feDisplacementMap').waitFor({ state: 'attached' })
+  assert.equal(await state(), 'opening')
+  await page.mouse.move(x, bottom)
+  await page.mouse.down()
+  await page.mouse.move(x - 3, bottom - 14)
+  assert.equal(await state(), 'held')
+  const caught = await warp.boundingBox()
+  assert.ok(caught.width < bounds.width)
+  assert.match(await warp.evaluate((el) => el.style.clipPath), /^path/)
+  await page.mouse.move(x - 12, bottom - 90)
+  assert.ok((await warp.boundingBox()).width < caught.width)
+  assert.deepEqual(await warp.evaluate((el) => [el.offsetWidth, el.offsetHeight]), [393, 852])
+  await page.mouse.up()
+  await waitPhone('home')
+  await button('1×').click()
+  // A small, slow nudge should release back to the app.
+  await button('Open Calendar').click()
+  await waitPhone('open')
+  await page.mouse.move(x, bottom)
+  await page.mouse.down()
+  await page.mouse.move(x, bottom - 8)
+  await waitPhone('held')
+  await page.waitForTimeout(250)
+  await page.mouse.up()
+  await waitPhone('open')
+  await button('Return to Home Screen').click()
+  await waitPhone('home')
+  await button('Open Weather widget').focus()
+  await page.keyboard.press('Enter')
+  await waitPhone('open')
+  await page.keyboard.press('Escape')
+  await waitPhone('home')
+  assert.ok(await button('Open Weather widget').evaluate((el) => document.activeElement === el))
+  // Touch transfer to the screen must survive loss of implicit capture by a child.
+  await page.setViewportSize({ width: 390, height: 844 })
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  const touch = (type, x, y) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  const tile = await button('Open Phone').boundingBox()
+  assert.ok(tile.y + tile.height < 844)
+  const tx = tile.x + tile.width / 2,
+    ty = tile.y + tile.height / 2
+  await touch('touchStart', tx, ty)
+  await page.waitForTimeout(70)
+  await touch('touchMove', tx + 5, ty - 22)
+  await touch('touchMove', tx + 10, ty - 60)
+  await waitPhone('held')
+  await touch('touchEnd')
+  await waitPhone('home')
+  await button('Open Photos').click()
+  await waitPhone('open')
+  const handle = await button('Return to Home Screen').boundingBox()
+  const hx = handle.x + handle.width / 2,
+    hy = handle.y + handle.height / 2
+  await touch('touchStart', hx, hy)
+  await touch('touchMove', hx, hy - 28)
+  await touch('touchMove', hx + 10, hy - 96)
+  await waitPhone('held')
+  await touch('touchEnd')
+  await waitPhone('home')
+  assert.equal(await page.evaluate(() => scrollY), 0)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  await page.setViewportSize({ width: 1360, height: 920 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await button('Open Safari').click()
+  assert.equal(await state(), 'open')
+  await button('Close app').click()
+  assert.equal(await state(), 'home')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await button('Open Music').click()
+  await waitPhone('open')
+  await button('Play audio').click()
+  await page.waitForFunction(() => window.audibleLoops === 1)
+  await button('Next track').click()
+  await page.waitForFunction(() => window.audibleLoops === 2)
+  assert.equal(await page.locator('.m-tune strong').innerText(), 'Still Water')
+  await button('Pause audio').click()
+  await button('Previous track').click()
+  await button('Track volume').click()
+  await slider('Track level').press('End')
+  await button('Volume controls').click()
+  assert.equal(await slider('Preview volume').inputValue(), '1')
+  await slider('Preview volume').press('ArrowLeft')
+  await page.keyboard.press('Escape')
+  assert.equal(await slider('Track level').inputValue(), '0.9375')
+  await button('Close app').click()
+  await waitPhone('home')
+  await page.locator('.m-blue').click()
+  assert.equal(await page.locator('.m-card .m27-volume input').inputValue(), '0.9375')
+  assert.ok(
+    await page.locator('.m-icon .app-icon').evaluate((el) => el.offsetWidth > 0 && el.offsetHeight > 0),
+  )
+  assert.equal(await page.locator('.m-visual .g27-bg').count(), 0)
+  await button('Open picture').click()
+  await button('Close picture').click()
+  await page.locator('.m-launched').waitFor({ state: 'hidden' })
+  await page.keyboard.press('/')
+  const input = page.getByLabel('Search components')
+  assert.ok(await input.evaluate((el) => document.activeElement === el))
+  await input.fill('volume')
+  assert.equal(await page.locator('.m-card').count(), 1)
+  await input.press('Escape')
+  while (await page.locator('.m-more').count()) await page.locator('.m-more').click()
+  assert.equal(await page.locator('.m-card-title').count(), 45)
+  for (const width of [1024, 820, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    assert.ok(
+      await page.evaluate(
+        () =>
+          document.body.scrollWidth <= innerWidth &&
+          Array.from(
+            document.querySelectorAll('.m-head,.m-hero,.gp-frame,.m-card,.m-install,.m-blue,.m-menu'),
+          ).every((el) => el.getBoundingClientRect().right <= innerWidth),
+      ),
+    )
+  }
+  await button('Navigation').click()
+  await page.locator('.m-links').getByText('Liquid Glass').click()
+  assert.equal(
+    await page
+      .locator('.m-filters [aria-pressed=true]')
+      .innerText()
+      .then((s) => s.startsWith('Liquid Glass')),
+    true,
+  )
+  await page.getByRole('link', { name: 'Volume slider' }).click()
+  await page.locator('.studio').waitFor()
+  assert.ok(page.url().endsWith('?glass=volume'))
+  assert.deepEqual(errors, [])
+  console.log(
+    'Homepage Genie interrupts, touch and keyboard, reduced motion, audio, volume, search, 45 links, responsive layout and mobile navigation passed.',
+  )
+} finally {
+  await browser.close()
+}

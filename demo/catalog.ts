@@ -1,0 +1,190 @@
+import {
+  AppWindow,
+  ArrowDownToLine,
+  GalleryHorizontalEnd,
+  FolderOpen,
+  Search,
+  AudioLines,
+  RectangleEllipsis,
+  SlidersHorizontal,
+  Bell,
+  PanelBottom,
+  PanelsTopLeft,
+  ChevronRight,
+  Menu,
+  MessageSquareWarning,
+  Keyboard,
+  ToggleLeft,
+  Dock,
+  PanelTop,
+  LockOpen,
+  LayoutTemplate,
+} from 'lucide-react'
+import type { Preset } from '../src'
+export const catalog = [
+  [
+    'Home Screen',
+    [
+      [
+        'launch',
+        'App Launch',
+        AppWindow,
+        'The app expands from its icon as the Home Screen recedes.',
+        'Play opens Music from the right edge. Swipe up mid-launch to reverse.',
+      ],
+      [
+        'close',
+        'App Close',
+        ArrowDownToLine,
+        'The window folds back into the original icon, revealing the Home Screen.',
+        'Swipe up from the home indicator.',
+      ],
+      [
+        'switcher',
+        'App Switcher',
+        GalleryHorizontalEnd,
+        'The active window pulls back to reveal recent apps.',
+        'Tap the window to switch views.',
+      ],
+      [
+        'folder',
+        'Folder',
+        FolderOpen,
+        'A small collection expands into a translucent grid over a softened background.',
+        'Tap the screen to toggle the folder.',
+      ],
+      [
+        'unlock',
+        'Unlock',
+        LockOpen,
+        'The Lock Screen lifts and the app grid settles into place.',
+        'Swipe up or tap to unlock.',
+      ],
+    ],
+  ],
+  [
+    'System',
+    [
+      [
+        'search',
+        'Spotlight Search',
+        Search,
+        'A pull from the top reveals Search or Ask and brings the keyboard into view.',
+        'Pull down from the top or press play.',
+      ],
+      [
+        'siri',
+        'Siri AI',
+        AudioLines,
+        'A glass orb appears at the top, listens, then contracts and expands into a reply.',
+        'Pull down from the top or press play.',
+      ],
+      [
+        'island',
+        'Dynamic Island',
+        RectangleEllipsis,
+        'The compact island stretches around a live activity and its controls.',
+        'Tap the island to expand or collapse.',
+      ],
+      [
+        'control',
+        'Control Center',
+        SlidersHorizontal,
+        'Controls descend from the upper corner as the surface behind them softens.',
+        'Tap the screen to toggle controls.',
+      ],
+      [
+        'notification',
+        'Notification',
+        Bell,
+        'A compact banner slides down and settles just under the status area.',
+        'Tap to show or dismiss the banner.',
+      ],
+    ],
+  ],
+  [
+    'In-App',
+    [
+      [
+        'sheet',
+        'Sheet',
+        PanelBottom,
+        'A panel rises from the bottom on iPhone and floats at the center on iPad.',
+        'Tap to present or dismiss the sheet.',
+      ],
+      [
+        'popover',
+        'Popover',
+        LayoutTemplate,
+        'An anchored panel grows outward from the top trailing control.',
+        'Tap to toggle the popover.',
+      ],
+      [
+        'push',
+        'Navigation Push',
+        ChevronRight,
+        'A detail view slides in as the previous view shifts left at a slower pace.',
+        'Tap a row to navigate, then tap to return.',
+      ],
+      [
+        'menu',
+        'Context Menu',
+        Menu,
+        'A floating list sharpens into focus over a blurred backdrop.',
+        'Tap the screen to toggle the menu.',
+      ],
+      [
+        'alert',
+        'Alert',
+        MessageSquareWarning,
+        'A centered dialog fades in and contracts gently into place.',
+        'Tap to show or dismiss the alert.',
+      ],
+      [
+        'keyboard',
+        'Keyboard',
+        Keyboard,
+        'The input surface slides up from below the visible bounds.',
+        'Tap to raise or lower the keyboard.',
+      ],
+      [
+        'switch',
+        'Toggle',
+        ToggleLeft,
+        'The thumb stretches briefly as it travels across the track.',
+        'Tap the switch to change its state.',
+      ],
+    ],
+  ],
+  [
+    'iPadOS',
+    [
+      [
+        'dock',
+        'Dock',
+        Dock,
+        'A floating row of apps rises above the bottom edge of the window.',
+        'Tap to reveal or hide the Dock.',
+      ],
+      [
+        'window',
+        'Window Resize',
+        PanelsTopLeft,
+        'A full-screen app becomes a smaller floating window.',
+        'Tap to resize the window.',
+      ],
+      [
+        'menuBar',
+        'Menu Bar',
+        PanelTop,
+        'Menu labels fade in beside the active app’s name in the status bar.',
+        'Tap to reveal or hide the menu bar.',
+      ],
+    ],
+  ],
+] as const
+export const entries = catalog.flatMap(([group, list]) =>
+  list.map(([id, title, Icon, description, hint]) => ({ id, title, Icon, description, hint, group })),
+)
+export const find = (id: Preset) => entries.find((e) => e.id === id)!
+export const padOnly = (id: Preset) => find(id).group === 'iPadOS'

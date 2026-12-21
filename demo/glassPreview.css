@@ -1,0 +1,210 @@
+.g27-demo {
+  width: min(100%, 680px);
+  height: min(100%, 510px);
+  border-radius: 30px;
+  overflow: hidden;
+  container-type: size;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
+  box-shadow: 0 16px 48px #0003;
+  display: grid;
+  place-items: center;
+  background: #603874;
+}
+.g27-demo.small {
+  width: min(100%, 360px);
+}
+.g27-bg,
+.g27-shade {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.g27-bg {
+  object-position: 60% 50%;
+}
+.g27-shade {
+  background: #0a0815;
+}
+.g27-title {
+  position: absolute;
+  top: 10%;
+  color: white;
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  text-shadow: 0 2px 15px #22183b22;
+}
+.g27-title small {
+  font-size: 15px;
+  font-weight: 510;
+}
+.g27-title strong {
+  font-size: clamp(22px, min(12cqw, 12cqh), 62px);
+  font-weight: 660;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+.g27-controls {
+  position: absolute;
+  top: 57%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  font-size: 16px;
+}
+.g27-controls:is([data-example='tabs'], [data-example='pages']) {
+  top: auto;
+  bottom: 7%;
+  transform: none;
+}
+.g27-controls[data-example='picker'] {
+  top: 61%;
+}
+.g27-controls:is(
+  [data-example='menu'],
+  [data-example='context'],
+  [data-example='select'],
+  [data-example='popover']
+) {
+  top: 40%;
+}
+.g27-controls > div {
+  max-width: 94%;
+}
+.g27-controls .m27g-group {
+  max-width: none;
+}
+.g27-stack,
+.g27-card {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.g27-stack {
+  gap: 16px;
+}
+.g27-card {
+  padding: 16px 20px;
+  gap: 10px;
+  font-weight: 510;
+}
+.g27-card.g27-detail {
+  flex-direction: row;
+  gap: 15px;
+  padding: 24px;
+}
+.g27-detail small {
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+  opacity: 0.75;
+}
+.g27-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  width: 100%;
+}
+.g27-level svg {
+  flex: none;
+}
+.g27-card.g27-tint {
+  padding: 25px 28px 17px;
+  gap: 18px;
+  font-size: 13px;
+  width: min(254px, 83cqw, 55cqh);
+}
+.g27-message {
+  position: absolute;
+  bottom: 5%;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+}
+.g27-message span {
+  max-width: 55cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g27-backdrops {
+  display: flex;
+  max-width: 100%;
+  padding: 4px;
+  background: #f5f5f7;
+  border-radius: 13px;
+  gap: 2px;
+}
+.g27-backdrops button {
+  padding: 0 clamp(7px, 1vw, 14px);
+  min-height: 33px;
+  font-size: 12px;
+  color: #64646c;
+  font-weight: 510;
+  white-space: nowrap;
+  border-radius: 10px;
+}
+.g27-backdrops button[aria-pressed='true'] {
+  background: white;
+  color: #161617;
+  box-shadow: 0 1px 3px #14142122;
+}
+@container (height < 340px) {
+  .g27-title {
+    display: none;
+  }
+  .g27-controls {
+    top: 50%;
+  }
+  .g27-controls:is([data-example='menu'], [data-example='select'], [data-example='context']) {
+    top: 20%;
+  }
+}
+
+.inspector .phases + .slider {
+  margin-top: 18px;
+}
+.g27-demo[data-plain] {
+  background: white;
+}
+.g27-demo[data-plain] .g27-title {
+  color: #4a4a51;
+  text-shadow: none;
+  gap: 0;
+}
+.g27-demo[data-plain] .g27-title small {
+  font-size: 12px;
+  color: #83838c;
+}
+.g27-demo[data-plain] .g27-title strong {
+  font:
+    510 18px/1.45 Geist,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.g27-demo[data-plain] .g27-controls:is([data-example='tabs'], [data-example='pages']) {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.g27-demo[data-plain]
+  .g27-controls:not(
+    [data-example='menu'],
+    [data-example='popover'],
+    [data-example='context'],
+    [data-example='select']
+  ) {
+  top: 50%;
+}
+.g27-demo[data-plain][data-tone='light'] {
+  --glass-wash: #f5f5f7;
+}

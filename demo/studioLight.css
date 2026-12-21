@@ -1,0 +1,246 @@
+.m-light header {
+  background: #fff;
+}
+.m-light .devices,
+.m-light .phases {
+  background: #f1f1f4;
+  border: 0;
+  padding: 4px;
+  border-radius: 24px;
+}
+.m-light .devices button,
+.m-light .phases button {
+  border-radius: 24px;
+  color: #67676f;
+}
+.m-light .devices .selected,
+.m-light .phases .selected {
+  background: #fff;
+  color: #18181b;
+  box-shadow:
+    0 1px 4px #18181b23,
+    inset 0 0 0 0.5px #00000008;
+}
+.m-light .devices button:hover,
+.m-light .phases button:hover {
+  color: #171719;
+  background: #fff;
+}
+.m-light .primary,
+.m-light .transport .play {
+  background: #0071e3;
+  color: white;
+  border-radius: 32px;
+}
+.m-light .primary:hover {
+  background: #147eec;
+}
+.m-light .actions {
+  color: #323239;
+}
+.m-light nav,
+.m-light .inspector {
+  background: white;
+}
+.m-light .filter {
+  background: #f5f5f7;
+  color: #76767f;
+  border: 1px solid #efeff1;
+  border-radius: 24px;
+  margin: 20px 14px 6px;
+  padding: 0 14px;
+  height: 39px;
+}
+.m-light .filter input {
+  color: #18181b;
+}
+.m-light .filter kbd {
+  border-color: #dadade;
+  background: white;
+}
+.m-light .library,
+.m-light .inspector {
+  scrollbar-color: #dedee4 transparent;
+}
+.m-light .library h4 {
+  color: #74747e;
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: 0.55px;
+}
+.m-light .library button {
+  color: #37373d;
+  font-weight: 460;
+  border-radius: 11px;
+}
+.m-light .library button svg {
+  color: #71717a;
+}
+.m-light .library button:hover {
+  color: #1a1a21;
+  background: #f5f5f7;
+}
+.m-light .library button.current {
+  color: #0667cd;
+  background: #eaf3ff;
+  font-weight: 570;
+}
+.m-light .library .current svg {
+  color: #0667cd;
+}
+.m-light footer,
+.m-light footer span {
+  color: #75757d;
+}
+.m-light main {
+  background: white;
+}
+.m-light main:before {
+  display: none;
+}
+.m-light .expand:hover,
+.m-light .transport button:not(.play):hover,
+.m-light .inspector button:hover {
+  background: #ebebf0;
+  color: #141415;
+}
+.m-light .example-workspace,
+.m-light .g27-demo {
+  box-shadow:
+    0 20px 45px -15px #141b3e2a,
+    0 4px 15px #1116310b,
+    0 0 0 1px #15192e0d;
+}
+.m-light .transport {
+  background: #fff;
+  border-color: #eaeaf0;
+  color: #56565e;
+  border-radius: 34px;
+  box-shadow:
+    0 6px 16px #1f202b0a,
+    0 1px 4px #1113280b;
+}
+.m-light .transport .speed {
+  color: #24242b;
+}
+.m-light :is(.transport, .inspector) input[type='range'] {
+  background-color: #e1e1e7;
+}
+.m-light :is(.transport, .inspector) input[type='range']::-webkit-slider-thumb {
+  background: white;
+  width: 15px;
+  height: 15px;
+  box-shadow:
+    0 1px 4px #12131b38,
+    0 0 0 0.5px #0002;
+}
+.m-light .inspector h1 {
+  font-size: 25px;
+  letter-spacing: -1.15px;
+  font-weight: 640;
+}
+.m-light .curve {
+  background: #f7f8fa;
+  border: 1px solid #eeeef2;
+  border-radius: 18px;
+}
+.m-light .curve svg path[stroke='#ffffff0d'],
+.m-light .curve svg path[stroke='#ffffff10'] {
+  stroke: #e5e5e9;
+}
+.m-light .curve svg path[stroke='#ffffff3b'] {
+  stroke: #c5c5cf;
+}
+.m-light .tip,
+.m-light .rowTitle,
+.m-light .slider {
+  color: #4e4e55;
+}
+.m-light .slider output {
+  color: #1269c3;
+  background: #edf6ff;
+}
+.m-light .inspector .motion button {
+  background: #dddde2;
+}
+.m-light .inspector .motion button[aria-checked='true'] {
+  background: #30c866;
+}
+.m-light .motion button i {
+  box-shadow: 0 1px 2px #16162a2a;
+}
+.m-light > dialog {
+  color: #161619;
+  background: white;
+  border: none;
+  box-shadow: 0 16px 58px #17172633;
+}
+.m-light > dialog::backdrop {
+  background: #15151b40;
+}
+.m-light > dialog .audit code,
+.m-light > dialog .auditLink,
+.m-light > dialog a {
+  color: #0068d4;
+}
+.m-light > dialog pre {
+  background: #f4f5f8;
+  color: #282b39;
+  border-color: #e4e5ec;
+}
+.m-light > dialog :is(td, th) {
+  border-color: #dfdfe7;
+  color: #292933;
+}
+@media (max-width: 600px) {
+  .m-light .m-logo {
+    font-size: 0;
+  }
+  .m-light .m-logo svg {
+    width: 24px;
+  }
+  .m-light .actions {
+    gap: 10px;
+  }
+  .m-light .brand {
+    gap: 0;
+  }
+}
+@media (max-width: 376px) {
+  .m-light .m-logo {
+    display: none;
+  }
+}
+.m-light .g27-title strong {
+  font:
+    535 clamp(24px, min(11cqw, 11cqh), 54px)/1.1 Geist,
+    sans-serif;
+  letter-spacing: -0.042em;
+}
+.m-light .inspector h1 {
+  font-weight: 590;
+  letter-spacing: -0.035em;
+}
+.m-light .rowTitle output,
+.m-light pre,
+.m-light code {
+  font-family: GeistMono, monospace;
+}
+.m-light .summary p,
+.m-light .tip p {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.m-light .phases button {
+  padding-inline: 5px;
+}
+.m-light .g27-demo[data-plain] {
+  box-shadow: none;
+}
+.m-light .g27-demo[data-plain] .g27-title strong {
+  font:
+    500 18px/1.45 Geist,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}

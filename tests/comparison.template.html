@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genie return · Motion 27</title>
+<style>
+*{box-sizing:border-box}body{background:#101014;color:#eeeef5;font:14px system-ui;margin:auto;width:min(96vw,880px);padding:2vh 0}h1{letter-spacing:-.8px;font-size:23px;margin:0}p{font-size:13px;color:#b5b1c8;line-height:1.55;margin:9px auto}section,header,nav{display:flex;justify-content:space-between;align-items:center;gap:10px}header{margin-bottom:12px}figure{flex:1;margin:0;text-align:center}canvas,img{width:min(100%,31vh);aspect-ratio:390/845;border-radius:12px;display:block;margin:auto}figcaption{font-size:12px;margin:0 0 7px;color:#c5bfd6}nav{margin:16px 0}input{flex:1;min-width:35px;accent-color:#b69bff}button,select{background:#2a2831;color:white;font:inherit;padding:8px 12px;border:0;border-radius:9px;cursor:pointer}#play{background:#c8afff;color:#150e22;width:74px}output{font-variant-numeric:tabular-nums;color:#d0baff} @media(max-width:600px){figure:nth-child(2){display:none}nav{gap:4px}h1{font-size:18px}}
+</style>
+<header><h1>Genie · Interrupted launch</h1><output></output></header>
+<section><figure><figcaption>Recording</figcaption><img id="original" alt="Recorded frame"></figure>
+<figure><figcaption>Motion 27</figcaption><img id="render" alt="Rendered web panel"></figure>
+<figure><figcaption>Rendered edge over recording</figcaption><canvas width="390" height="845"></canvas></figure></section>
+<nav><button id="play">Play</button><button id="prev" aria-label="Previous frame">←</button><input aria-label="Frame" type="range" min="0"><button id="next" aria-label="Next frame">→</button><select aria-label="Speed"><option value=".1">0.1×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select></nav>
+<p>Use the arrows to step through the capture. Zero marks the estimated release at 35.878 s. The green line shows the browser’s outline on the original frame. The web panel uses different content so you can compare the bend and timing. Touch position and speed were inferred.</p>
+<script>
+const frames=/*FRAMES*/[]
+const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),bar=$('input')
+bar.max=frames.length-1
+let frame=7,anim=0
+function paint(i){
+  frame=i;bar.value=i
+  const f=frames[i]
+  $('output').value=Math.round(f.time)+' ms · '+(i+1)+' / '+frames.length
+  $('#original').src=f.image.src
+  $('#render').src=f.web.src
+  ctx.drawImage(f.image,0,0)
+  ctx.drawImage(f.edge,0,0)
+}
+function stop(){cancelAnimationFrame(anim);anim=0;$('#play').textContent='Play'}
+function step(d){stop();paint((frame+d+frames.length)%frames.length)}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+bar.oninput=()=>{stop();paint(+bar.value)}
+$('#play').onclick=()=>{
+  if(anim)return stop()
+  $('#play').textContent='Pause'
+  let last=performance.now()
+  function tick(t){
+    const dt=(1000/60)/+$('select').value
+    if(t-last>=dt){const n=Math.floor((t-last)/dt);paint((frame+n)%frames.length);last+=n*dt}
+    anim=requestAnimationFrame(tick)
+  }
+  anim=requestAnimationFrame(tick)
+}
+document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
+async function load(src,mime='png'){const im=new Image();im.src='data:image/'+mime+';base64,'+src;await im.decode();return im}
+Promise.all(frames.map(async f=>{
+  f.image=await load(f.reference);f.web=await load(f.visual,'jpeg')
+  const mask=await load(f.mask)
+  const edge=f.edge=document.createElement('canvas')
+  edge.width=390;edge.height=845
+  const c=edge.getContext('2d');c.drawImage(mask,0,0)
+  const data=c.getImageData(0,0,390,845),a=data.data,b=a.slice()
+  for(let i=0;i<a.length;i+=4){
+    const sign=b[i]<128,stroke=[-4,4,-1560,1560].some(d=>sign!==(b[i+d]<128))
+    a[i]=99;a[i+1]=255;a[i+2]=177;a[i+3]=stroke?255:0
+  }
+  c.putImageData(data,0,0)
+})).then(()=>paint(frame))
+</script></html>
