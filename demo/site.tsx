@@ -13,6 +13,9 @@ import {
   Bookmark,
   UserRound,
   Menu,
+  Layers,
+  Hand,
+  Code2,
 } from 'lucide-react'
 import {
   GlassSwitch,
@@ -35,6 +38,7 @@ import { Icon } from './art'
 import { GeniePhone } from './GeniePhone'
 import dusk from './media/dusk.jpg'
 import './site.css'
+import './editorial.css'
 
 const npmURL = 'https://www.npmjs.com/package/@mushe/motion27'
 const command = 'npm i @mushe/motion27'
@@ -126,8 +130,8 @@ function Header({ filter, volume, change }: AudioProps & { filter: (s: string) =
             Liquid Glass
           </a>
           <a href="?playground=launch&docs=1">Docs</a>
-          <a href={npmURL} target="_blank" rel="noreferrer">
-            npm <ArrowUpRight size={13} />
+          <a href="https://github.com/21H2/motion27" target="_blank" rel="noreferrer">
+            <Code2 size={15} /> GitHub <ArrowUpRight size={12} />
           </a>
         </div>
         <div className="m-nav-actions">
@@ -164,19 +168,170 @@ function Hero(props: AudioProps) {
   return (
     <section className="m-hero m-wrap">
       <div className="m-copy">
+        <a className="m-release" href="https://github.com/21H2/motion27/releases/tag/v0.7.0">
+          <span>0.7.0</span> Introducing Liquid Glass <ArrowUpRight size={13} />
+        </a>
         <h1>
-          iOS motion <br />
-          for React.
+          Motion that <br />
+          <span>feels right.</span>
         </h1>
-        <p>Tap an app to try Genie. Swipe up to send it back to its icon, even as it opens.</p>
+        <p>
+          Bring the feel of iOS to your React interface. Curved Genie transitions, fluid glass, and
+          springs that follow your touch.
+        </p>
         <div className="m-call">
-          <CopyInstall />
           <a className="m-blue" href="#components">
-            Components <ArrowDown size={15} />
+            Explore components <ArrowDown size={15} />
+          </a>
+          <a className="m-getstarted" href="#start">
+            Get started <ArrowRight size={15} />
           </a>
         </div>
+        <CopyInstall />
+        <div className="m-hero-note">
+          <span /> Open source. Built for React.
+        </div>
       </div>
-      <GeniePhone {...props} />
+      <div className="m-live">
+        <div className="m-live-title">
+          <span>
+            <i /> Interactive demo
+          </span>
+          <code>AppTransition</code>
+        </div>
+        <GeniePhone {...props} />
+        <p className="m-demo-hint">
+          <Hand size={15} /> Tap an app. Swipe up, even mid-launch.
+        </p>
+      </div>
+    </section>
+  )
+}
+function Foundations() {
+  return (
+    <div className="m-foundations m-wrap">
+      <div>
+        <Layers size={19} />
+        <span>
+          <strong>27 motion presets</strong>
+          <small>From a press to a full transition.</small>
+        </span>
+      </div>
+      <div>
+        <Hand size={19} />
+        <span>
+          <strong>Follow the gesture</strong>
+          <small>Distance, direction, and momentum.</small>
+        </span>
+      </div>
+      <div>
+        <Code2 size={19} />
+        <span>
+          <strong>Compose in React</strong>
+          <small>Your content. Your components.</small>
+        </span>
+      </div>
+    </div>
+  )
+}
+const recipes = {
+  Genie: `import { useRef } from 'react'
+import { AppTransition, useAppLauncher } from '@mushe/motion27'
+import '@mushe/motion27/styles.css'
+
+export function Example() {
+  const icon = useRef<HTMLButtonElement>(null)
+  const app = useAppLauncher()
+
+  return (
+    <div {...app.bind} style={{ position: 'relative', height: 500, touchAction: 'none' }}>
+      <button ref={icon} onClick={app.launch}>Open</button>
+      <AppTransition source={icon} {...app.transition}>
+        <button onClick={app.close}>Close</button>
+      </AppTransition>
+    </div>
+  )
+}`,
+  Glass: `import { GlassScene, GlassSwitch } from '@mushe/motion27'
+import '@mushe/motion27/styles.css'
+
+export function Example() {
+  return (
+    <GlassScene appearance="light">
+      <GlassSwitch
+        label="Notifications"
+        defaultChecked
+        onCheckedChange={console.log}
+      />
+    </GlassScene>
+  )
+}`,
+}
+function Quickstart() {
+  const [tab, setTab] = useState<keyof typeof recipes>('Genie')
+  const [copied, setCopied] = useState(false)
+  const timeout = useRef(0)
+  useEffect(() => () => clearTimeout(timeout.current), [])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(recipes[tab])
+      setCopied(true)
+      clearTimeout(timeout.current)
+      timeout.current = window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      setCopied(false)
+    }
+  }
+  return (
+    <section id="start" className="m-start m-wrap">
+      <div className="m-start-copy">
+        <span className="m-kicker">A familiar way to build</span>
+        <h2>
+          Your UI.
+          <br />A little more alive.
+        </h2>
+        <p>
+          Install the package, import a component, and make it yours. Each preview includes a working
+          React example.
+        </p>
+        <CopyInstall />
+        <a className="m-textlink" href="?playground=launch&docs=1">
+          Read the documentation <ArrowUpRight size={15} />
+        </a>
+      </div>
+      <div className="m-codebox">
+        <div className="m-codehead">
+          <div role="tablist" aria-label="React examples">
+            {(['Genie', 'Glass'] as const).map((name) => (
+              <button
+                key={name}
+                role="tab"
+                aria-selected={name === tab}
+                onClick={() => {
+                  setTab(name)
+                  setCopied(false)
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <button onClick={copy} aria-label="Copy React example">
+            {copied ? <Check size={15} /> : <Copy size={15} />}
+            <span role="status">{copied ? 'Copied' : 'Copy'}</span>
+          </button>
+        </div>
+        <pre role="tabpanel" aria-label={tab + ' React example'}>
+          <code>
+            {recipes[tab].split('\n').map((line, i) => (
+              <span className="m-codeline" key={i}>
+                <i aria-hidden>{i + 1}</i>
+                <span data-import={line.startsWith('import') || undefined}>{line || ' '}</span>
+              </span>
+            ))}
+          </code>
+        </pre>
+      </div>
     </section>
   )
 }
@@ -358,7 +513,7 @@ function Tile({ entry, audio }: { entry: Example; audio: AudioProps }) {
     return () => observer.disconnect()
   }, [])
   return (
-    <article className="m-card">
+    <article className="m-card" data-kind={entry.group}>
       <div ref={node} className="m-visual" data-demo={entry.id}>
         {show &&
           (entry.glass === 'volume' ? (
@@ -372,8 +527,15 @@ function Tile({ entry, audio }: { entry: Example; audio: AudioProps }) {
           ))}
       </div>
       <a href={entry.href} className="m-card-title">
-        {entry.title}
-        <ArrowUpRight size={15} />
+        <span>
+          <strong>{entry.title}</strong>
+          <small>
+            {entry.glass
+              ? glassEntries.find(([key]) => key === entry.glass)?.[3]
+              : libraryEntries.find((item) => item.id === entry.preset)?.description}
+          </small>
+        </span>
+        <ArrowUpRight size={16} />
       </a>
     </article>
   )
@@ -395,8 +557,8 @@ export function Site() {
   )
   const field = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    if (location.hash === '#components')
-      requestAnimationFrame(() => document.getElementById('components')?.scrollIntoView())
+    if (location.hash === '#components' || location.hash === '#start')
+      requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
   }, [])
   useEffect(() => {
     function focus(e: KeyboardEvent) {
@@ -415,8 +577,17 @@ export function Site() {
     <div className="m-site">
       <Header filter={select} volume={volume} change={change} />
       <Hero volume={volume} change={change} />
+      <Foundations />
       <section className="m-directory" id="components">
         <div className="m-wrap">
+          <div className="m-sectionhead">
+            <div>
+              <span className="m-kicker">The collection</span>
+              <h2>Small details. Big difference.</h2>
+              <p>Explore the components. Touch, drag, and make them move.</p>
+            </div>
+            <span className="m-total">45 interactive examples</span>
+          </div>
           <div className="m-bar">
             <div className="m-filters" aria-label="Component categories">
               {categories.map((c) => (
@@ -468,6 +639,7 @@ export function Site() {
           )}
         </div>
       </section>
+      <Quickstart />
       <div className="m-bottom m-wrap">
         <Wordmark />
         <a href="?playground=launch">

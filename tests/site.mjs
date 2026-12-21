@@ -178,7 +178,7 @@ try {
       .then((s) => s.startsWith('Liquid Glass')),
     true,
   )
-  await page.getByRole('link', { name: 'Volume slider' }).click()
+  await page.locator('.m-card-title').filter({hasText:'Volume slider'}).click()
   await page.locator('.studio').waitFor()
   assert.ok(page.url().endsWith('?glass=volume'))
   assert.deepEqual(errors, [])
