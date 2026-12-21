@@ -55,6 +55,8 @@ import './device.css'
 import './main.css'
 import { Site, Wordmark } from './site'
 import './studioLight.css'
+import './studio.css'
+import { StudioGuide } from './StudioGuide'
 
 const referenceMode = window.location.pathname.endsWith('/reference-studio.html')
 const params = new URLSearchParams(location.search)
@@ -229,6 +231,7 @@ function Slider({
   )
 }
 function App() {
+  const [view, setView] = useState('preview')
   const [id, setID] = useState<Preset>('launch'),
     [device, setDevice] = useState<Device>(referenceMode ? 'iphone' : 'ipad'),
     [filter, search] = useState(''),
@@ -300,6 +303,7 @@ function App() {
     return value.startsWith('glass-')
   }
   function select(next: NavId, auto = false) {
+    setView('preview')
     if (!referenceMode) {
       const url = new URL(location.href)
       url.search = ''
@@ -457,10 +461,18 @@ function App() {
       </header>
       {side && <button className="backdrop" aria-label="Close sidebar" onClick={() => sidebar('')} />}
       <nav>
+        {!referenceMode && (
+          <div className="studio-drawer-head">
+            <span>Components</span>
+            <button aria-label="Close component browser" onClick={() => sidebar('')}>
+              <X size={17} />
+            </button>
+          </div>
+        )}
         <div className="filter">
           <Search />
           <input
-            placeholder="Search animations"
+            placeholder={referenceMode ? 'Search animations' : 'Search components'}
             ref={input}
             value={filter}
             onChange={(e) => search(e.target.value)}
@@ -512,7 +524,40 @@ function App() {
           React library <span>v0.7.0</span>
         </footer>
       </nav>
-      <main>
+      <main data-view={referenceMode ? 'preview' : view}>
+        {!referenceMode && (
+          <div className="studio-topbar">
+            <div className="studio-breadcrumb">
+              <a href="/#components">Components</a>
+              <span>/</span>
+              <strong>{item.title}</strong>
+            </div>
+            <div className="studio-view-tabs" role="tablist" aria-label="Component view">
+              {(['preview', 'code', 'usage'] as const).map((v) => (
+                <button role="tab" key={v} aria-selected={view === v} onClick={() => setView(v)}>
+                  {v === 'preview' ? 'Preview' : v === 'code' ? 'Code' : 'Usage'}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {!referenceMode && view !== 'preview' && (
+          <div
+            className="studio-reading"
+            role="tabpanel"
+            aria-label={view === 'code' ? 'Component code' : 'Component usage'}
+          >
+            <StudioGuide
+              view={view}
+              title={item.title}
+              description={item.description}
+              hint={item.hint}
+              code={code}
+              glass={!!glass}
+            />
+          </div>
+        )}
+
         <button
           className="expand"
           title={full ? 'Exit focus mode' : 'Focus mode'}
@@ -605,7 +650,17 @@ function App() {
         )}
       </main>
       <aside className="inspector">
+        {!referenceMode && (
+          <div className="studio-drawer-head">
+            <span>Settings</span>
+            <button aria-label="Close settings" onClick={() => sidebar('')}>
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
         <div className="summary">
+          {!referenceMode && <span className="studio-eyebrow">Component settings</span>}
           <h1>{item.title}</h1>
           <p>{item.description}</p>
         </div>

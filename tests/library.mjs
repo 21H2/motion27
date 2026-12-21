@@ -174,7 +174,7 @@ try {
   await untilRest(1)
   await page.mouse.move(x, bottom)
   await page.mouse.down()
-  await hold(66)
+  await hold(bounds.height * 0.14)
   await page.mouse.up()
   await untilRest(0)
   await button('Open Field notes').click()
