@@ -1,0 +1,15 @@
+node_modules/
+dist/
+playground-dist/
+clicki/
+apple-reference/
+.motion-check/
+.agents/
+.kiro/
+.git/
+.env*
+*.tgz
+*.mp4
+*.MP4
+comparison.html
+reversal.html
