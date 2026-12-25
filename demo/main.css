@@ -62,7 +62,7 @@ p {
   background: var(--bg);
   overflow: hidden;
 }
-header {
+.studio header {
   grid-column: 1/-1;
   display: grid;
   grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
@@ -70,8 +70,8 @@ header {
   border-bottom: 1px solid var(--border);
   padding: 0;
 }
-header svg,
-nav svg,
+.studio header svg,
+.studio nav svg,
 .inspector svg,
 .transport svg,
 dialog svg,
@@ -89,7 +89,7 @@ dialog svg,
 .motion,
 .slider span,
 .curve div,
-footer,
+.studio footer,
 .tip,
 .phases {
   display: flex;
@@ -186,7 +186,7 @@ footer,
 .backdrop {
   display: none;
 }
-nav {
+.studio nav {
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--border);
@@ -285,21 +285,21 @@ kbd {
   color: var(--muted);
   padding: 15px 6px;
 }
-footer {
+.studio footer {
   gap: 9px;
   font-size: 12px;
   color: var(--muted);
   padding: 18px 22px;
   border-top: 1px solid var(--border);
 }
-footer span {
+.studio footer span {
   margin-left: auto;
   font:
     11px ui-monospace,
     monospace;
   color: #888793;
 }
-main {
+.studio main {
   position: relative;
   min-width: 0;
   display: grid;
@@ -311,7 +311,7 @@ main {
   background: radial-gradient(ellipse at 50% 46%, #211c31 0%, #13121b 45%, #0e0e12 81%);
   isolation: isolate;
 }
-main:before {
+.studio main:before {
   content: '';
   position: absolute;
   inset: 0;
@@ -585,20 +585,21 @@ dialog pre {
 .focus .inspector {
   display: none;
 }
-.focus main {
+.focus .studio main,
+.studio.focus main {
   grid-column: 1/-1;
 }
 @media (min-height: 1000px) {
   .library button {
     min-height: 41px;
   }
-  main {
+  .studio main {
     padding: 45px 20px 36px;
     gap: 40px;
   }
 }
 @media (max-height: 800px) {
-  main {
+  .studio main {
     padding: 14px 12px 18px;
     gap: 14px;
   }
@@ -658,7 +659,7 @@ dialog pre {
     display: none;
   }
   .inspect .inspector,
-  .nav nav {
+  .studio.nav nav {
     display: block;
     position: fixed;
     top: 0;
@@ -681,7 +682,7 @@ dialog pre {
     left: 50%;
     translate: -50%;
   }
-  .nav nav {
+  .studio.nav nav {
     left: 0;
     right: auto;
     display: flex;
@@ -692,7 +693,7 @@ dialog pre {
     --left: 0px;
     --header: 60px;
   }
-  nav {
+  .studio nav {
     display: none;
   }
   .navBtn {
@@ -731,7 +732,7 @@ dialog pre {
     right: 6px;
     top: 10px;
   }
-  main {
+  .studio main {
     grid-column: 1/-1;
     gap: 12px;
     padding: 14px 8px 19px;

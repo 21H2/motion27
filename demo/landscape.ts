@@ -181,6 +181,9 @@ export function landscape(index: number, width: number) {
   return canvas
 }
 const images: string[] = []
+const ssrCover =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
 export function cover(index: number) {
+  if (typeof document === 'undefined') return ssrCover
   return (images[index] ??= landscape(index, 1280).toDataURL('image/jpeg', 0.94))
 }

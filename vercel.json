@@ -3,5 +3,25 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "playground-dist",
-  "installCommand": "npm ci"
+  "installCommand": "npm ci",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "docs" }],
+      "destination": "/docs",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "playground", "value": "(?<preset>.*)" }],
+      "destination": "/components/:preset",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "glass", "value": "(?<id>.*)" }],
+      "destination": "/glass/:id",
+      "permanent": true
+    }
+  ]
 }
