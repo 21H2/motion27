@@ -25,7 +25,7 @@
     "dev": "vite",
     "build:lib": "npm run calibrate && tsc -p tsconfig.lib.json && cp src/styles.css dist/ && node scripts/build-glass.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && npm run build:lib && vite build",
+    "build": "npm run typecheck && npm run build:lib && vite build && vite build --ssr demo/entry-server.tsx --outDir playground-ssr && node scripts/prerender.mjs",
     "prepack": "npm run build:lib",
     "test": "npm run build:lib && node --test tests/*.test.mjs",
     "profile": "node tests/profile.mjs",
@@ -53,8 +53,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "5.9",
-    "vite": "^7.3.8",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite": "^7.3.8"
   },
   "repository": {
     "type": "git",

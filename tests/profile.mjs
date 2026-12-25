@@ -1,12 +1,11 @@
 import { chromium } from 'playwright'
 // Profile the built demo. Use compositor draw events to distinguish actual draws from JS callbacks.
-import { pathToFileURL } from 'node:url'
+import { serveDist } from './serveDist.mjs'
+const server = await serveDist(5121)
 let browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 })
-  await page.goto(
-    pathToFileURL(process.cwd() + '/playground-dist/index.html').href + '?playground=launch',
-  )
+  await page.goto('http://127.0.0.1:5121/?playground=launch')
   await page.waitForSelector('.play')
   await page.getByRole('button', { name: 'Compact' }).click()
   const cdp = await page.context().newCDPSession(page)
@@ -115,4 +114,5 @@ try {
   })
 } finally {
   await browser.close()
+  server.close()
 }

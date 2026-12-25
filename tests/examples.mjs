@@ -1,18 +1,19 @@
 import { chromium } from 'playwright'
 import { mkdtempSync, writeFileSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { resolve, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { serveDist } from './serveDist.mjs'
 
 // Put examples under the package root so TypeScript uses the public "exports" map.
 const output = mkdtempSync(resolve('.examples-'))
 let browser
+let server
 try {
+  server = await serveDist(5120)
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   const page = await browser.newPage()
-  await page.context().setOffline(true)
-  await page.goto(pathToFileURL(resolve('playground-dist/index.html')).href + '?playground=launch')
+  await page.goto('http://127.0.0.1:5120/?playground=launch')
   const button = (name) => page.getByRole('button', { name, exact: true })
   const names = await page.locator('nav .library button').allTextContents()
   assert.equal(names.length, 45)
@@ -47,8 +48,9 @@ try {
     ],
     { stdio: 'inherit' },
   )
-  console.log('Standalone HTML, 45 generated snippets and README examples passed.')
+  console.log('Prerendered playground, 45 generated snippets and README examples passed.')
 } finally {
   await browser?.close()
+  server?.close()
   rmSync(output, { recursive: true, force: true })
 }

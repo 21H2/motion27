@@ -1,7 +1,8 @@
 import { chromium } from 'playwright'
 
-import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
+import { serveDist } from './serveDist.mjs'
+const server = await serveDist(5118)
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   args: ['--enable-unsafe-swiftshader'],
@@ -14,11 +15,7 @@ try {
     if (m.type() === 'error') errors.push(m.text())
   })
   page.setDefaultTimeout(7000)
-  await page.context().setOffline(true)
-  await page.route('http://localhost:5118/**', (r) =>
-    r.fulfill({ contentType: 'text/html', path: resolve('playground-dist/index.html') }),
-  )
-  await page.goto('http://localhost:5118/?playground=launch')
+  await page.goto('http://127.0.0.1:5118/?playground=launch')
   const role = (role, name) => page.getByRole(role, { name, exact: true })
   const button = (name) => role('button', name)
   const choose = async (name) => {
@@ -169,4 +166,5 @@ try {
   )
 } finally {
   await browser.close()
+  server.close()
 }

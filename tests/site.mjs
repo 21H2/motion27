@@ -1,17 +1,15 @@
 import { chromium } from 'playwright'
-import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
+import { serveDist } from './serveDist.mjs'
 
+const server = await serveDist(5119)
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 920 } })
   page.setDefaultTimeout(9000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
-  const url = 'http://localhost:5119/'
-  await page.route(url + '**', (r) =>
-    r.fulfill({ contentType: 'text/html', path: resolve('playground-dist/index.html') }),
-  )
+  const url = 'http://127.0.0.1:5119/'
   await page.addInitScript(() => {
     // Test audio rendering without needing a sound device or access to system audio.
     Object.defineProperty(window, 'OffscreenCanvas', { value: undefined })
@@ -147,6 +145,8 @@ try {
   await button('Close app').click()
   await waitPhone('home')
   await page.locator('.m-links').getByRole('link', { name: 'Components', exact: true }).click()
+  await page.locator('.m-card').filter({ hasText: 'Volume slider' }).scrollIntoViewIfNeeded()
+  await page.locator('.m-card .m27-volume input').waitFor()
   assert.equal(await page.locator('.m-card .m27-volume input').inputValue(), '0.9375')
   assert.ok(
     await page.locator('.m-icon .app-icon').evaluate((el) => el.offsetWidth > 0 && el.offsetHeight > 0),
@@ -193,4 +193,5 @@ try {
   )
 } finally {
   await browser.close()
+  server.close()
 }

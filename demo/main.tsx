@@ -9,7 +9,6 @@ import {
 import { marked } from 'marked'
 import auditText from '../docs/motion-audit.md?raw'
 import { useState, useRef, useEffect, useMemo } from 'react'
-import { createRoot } from 'react-dom/client'
 import {
   Smartphone,
   Tablet,
@@ -57,11 +56,32 @@ import { Site, Wordmark } from './site'
 import './studioLight.css'
 import './studio.css'
 import { StudioGuide } from './StudioGuide'
+import { parseRoute, currentUrl } from './routes'
+import { applyDocumentSeo } from './seo'
 
-const referenceMode = window.location.pathname.endsWith('/reference-studio.html')
-const params = new URLSearchParams(location.search)
-const isStudio = referenceMode || params.has('glass') || params.has('playground')
 const audit = marked.parse(auditText, { async: false })
+
+function readLocation(url?: string) {
+  const href =
+    url ?? (typeof window === 'undefined' ? 'https://motion27.umesh.lol/' : window.location.href)
+  const parsed = new URL(href, 'https://motion27.umesh.lol')
+  const params = new URLSearchParams(parsed.search)
+  const route = parseRoute(href)
+  if (!params.has('playground') && !params.has('glass') && !params.has('docs')) {
+    if (route.kind === 'studio') params.set('playground', route.id)
+    if (route.kind === 'glass') params.set('glass', route.id)
+    if (route.kind === 'docs') {
+      params.set('playground', 'launch')
+      params.set('docs', '1')
+    }
+  }
+  const referenceMode = parsed.pathname.endsWith('/reference-studio.html')
+  return {
+    referenceMode,
+    params,
+    isStudio: referenceMode || params.has('glass') || params.has('playground'),
+  }
+}
 
 function snippet(id: Preset, device: Device, settings: Spring, cornerLag: number) {
   const launch = id === 'launch' || id === 'close'
@@ -230,7 +250,13 @@ function Slider({
     </label>
   )
 }
-function App() {
+function App({
+  referenceMode,
+  params,
+}: {
+  referenceMode: boolean
+  params: URLSearchParams
+}) {
   const [view, setView] = useState('preview')
   const [id, setID] = useState<Preset>('launch'),
     [device, setDevice] = useState<Device>(referenceMode ? 'iphone' : 'ipad'),
@@ -241,7 +267,7 @@ function App() {
     [full, focus] = useState(false)
   const [glass, setGlass] = useState<GlassId | null>(() => {
     if (referenceMode) return null
-    const page = new URLSearchParams(location.search).get('glass')
+    const page = params.get('glass')
     return glassEntries.find(([key]) => key === page)?.[0] ?? null
   })
   const [level, setLevel] = useState(7 / 16)
@@ -892,4 +918,10 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(isStudio ? <App /> : <Site />)
+export function DemoApp({ url }: { url?: string }) {
+  const { referenceMode, params, isStudio } = readLocation(url)
+  useEffect(() => {
+    applyDocumentSeo(parseRoute(currentUrl()))
+  }, [])
+  return isStudio ? <App referenceMode={referenceMode} params={params} /> : <Site />
+}

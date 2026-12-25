@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #f4f4f6;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        color: #171719;
+      }
+      .card {
+        width: 1200px;
+        height: 630px;
+        box-sizing: border-box;
+        padding: 64px 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          radial-gradient(circle at 88% 18%, #dbeafe 0, transparent 32%),
+          radial-gradient(circle at 12% 88%, #ede9fe 0, transparent 28%),
+          #f7f7f8;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 28px;
+        font-weight: 650;
+        letter-spacing: -0.03em;
+      }
+      .mark {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: #171719;
+        display: grid;
+        place-items: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 68px;
+        line-height: 1.02;
+        letter-spacing: -0.05em;
+        max-width: 920px;
+      }
+      p {
+        margin: 18px 0 0;
+        font-size: 28px;
+        color: #4b4b52;
+        max-width: 860px;
+        line-height: 1.35;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        font-size: 22px;
+        color: #55555c;
+      }
+      .pill {
+        background: #171719;
+        color: white;
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-size: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="brand">
+        <div class="mark">
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M6 22 L13 10" stroke="white" stroke-width="3.1" stroke-linecap="round" />
+            <path d="M12 22 L19 10" stroke="white" stroke-width="3.1" stroke-linecap="round" />
+            <path d="M18 22 L25 10" stroke="white" stroke-width="3.1" stroke-linecap="round" />
+          </svg>
+        </div>
+        Motion 27
+      </div>
+      <div>
+        <h1>iOS style animations for React</h1>
+        <p>Genie transitions, interruptible springs, and liquid glass components.</p>
+      </div>
+      <div class="meta">
+        <span>@mushe/motion27 · umesh.lol</span>
+        <span class="pill">React motion library</span>
+      </div>
+    </div>
+  </body>
+</html>

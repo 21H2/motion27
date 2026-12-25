@@ -3,5 +3,518 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "playground-dist",
-  "installCommand": "npm ci"
+  "installCommand": "npm ci",
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "launch"
+        },
+        {
+          "type": "query",
+          "key": "docs",
+          "value": "1"
+        }
+      ],
+      "destination": "/docs-preview/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "launch"
+        }
+      ],
+      "destination": "/components/launch/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "expand"
+        }
+      ],
+      "destination": "/components/expand/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "close"
+        }
+      ],
+      "destination": "/components/close/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "switcher"
+        }
+      ],
+      "destination": "/components/switcher/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "folder"
+        }
+      ],
+      "destination": "/components/folder/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "search"
+        }
+      ],
+      "destination": "/components/search/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "siri"
+        }
+      ],
+      "destination": "/components/siri/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "island"
+        }
+      ],
+      "destination": "/components/island/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "control"
+        }
+      ],
+      "destination": "/components/control/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "notification"
+        }
+      ],
+      "destination": "/components/notification/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "sheet"
+        }
+      ],
+      "destination": "/components/sheet/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "popover"
+        }
+      ],
+      "destination": "/components/popover/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "push"
+        }
+      ],
+      "destination": "/components/push/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "menu"
+        }
+      ],
+      "destination": "/components/menu/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "alert"
+        }
+      ],
+      "destination": "/components/alert/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "keyboard"
+        }
+      ],
+      "destination": "/components/keyboard/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "switch"
+        }
+      ],
+      "destination": "/components/switch/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "dock"
+        }
+      ],
+      "destination": "/components/dock/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "window"
+        }
+      ],
+      "destination": "/components/window/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "menuBar"
+        }
+      ],
+      "destination": "/components/menuBar/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "unlock"
+        }
+      ],
+      "destination": "/components/unlock/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "press"
+        }
+      ],
+      "destination": "/components/press/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "drawer"
+        }
+      ],
+      "destination": "/components/drawer/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "tab"
+        }
+      ],
+      "destination": "/components/tab/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "toast"
+        }
+      ],
+      "destination": "/components/toast/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "disclosure"
+        }
+      ],
+      "destination": "/components/disclosure/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "playground",
+          "value": "swipeAction"
+        }
+      ],
+      "destination": "/components/swipeAction/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "tabs"
+        }
+      ],
+      "destination": "/glass/tabs/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "volume"
+        }
+      ],
+      "destination": "/glass/volume/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "levels"
+        }
+      ],
+      "destination": "/glass/levels/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "parts"
+        }
+      ],
+      "destination": "/glass/parts/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "toggle"
+        }
+      ],
+      "destination": "/glass/toggle/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "tools"
+        }
+      ],
+      "destination": "/glass/tools/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "morph"
+        }
+      ],
+      "destination": "/glass/morph/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "picker"
+        }
+      ],
+      "destination": "/glass/picker/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "pages"
+        }
+      ],
+      "destination": "/glass/pages/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "search"
+        }
+      ],
+      "destination": "/glass/search/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "composer"
+        }
+      ],
+      "destination": "/glass/composer/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "menu"
+        }
+      ],
+      "destination": "/glass/menu/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "context"
+        }
+      ],
+      "destination": "/glass/context/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "select"
+        }
+      ],
+      "destination": "/glass/select/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "popover"
+        }
+      ],
+      "destination": "/glass/popover/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "dialog"
+        }
+      ],
+      "destination": "/glass/dialog/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "actions"
+        }
+      ],
+      "destination": "/glass/actions/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "glass",
+          "value": "materials"
+        }
+      ],
+      "destination": "/glass/materials/"
+    }
+  ]
 }
