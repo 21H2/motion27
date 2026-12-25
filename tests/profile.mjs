@@ -5,7 +5,7 @@ const server = await serveDist(5121)
 let browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 })
-  await page.goto('http://127.0.0.1:5121/components/launch')
+  await page.goto('http://127.0.0.1:5121/?playground=launch')
   await page.waitForSelector('.play')
   await page.getByRole('button', { name: 'Compact' }).click()
   const cdp = await page.context().newCDPSession(page)

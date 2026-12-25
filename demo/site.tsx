@@ -36,15 +36,29 @@ import { Icon } from './art'
 import { GeniePhone } from './GeniePhone'
 import githubMark from './media/github.svg'
 import dusk from './media/dusk.jpg'
-import { Wordmark } from './Wordmark'
-import { SiteFooter } from './SiteFooter'
-import { AUTHOR, EXAMPLE_COUNT } from './seo'
-import { componentPath, glassPath } from './routes'
 import './site.css'
 import './motionPrimitives.css'
-import './docs.css'
 
-export { Wordmark }
+const npmURL = 'https://www.npmjs.com/package/@mushe/motion27'
+export function Wordmark() {
+  return (
+    <a href="?" className="m-logo" aria-label="Motion 27 home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#171719" />
+        {[0, 1, 2].map((i) => (
+          <path
+            key={i}
+            d={`M${6 + i * 6} 22 L${13 + i * 6} 10`}
+            stroke="white"
+            strokeWidth="3.1"
+            strokeLinecap="round"
+          />
+        ))}
+      </svg>
+      Motion 27
+    </a>
+  )
+}
 type AudioProps = { volume: number; change: (v: number) => void }
 function Header({
   filter,
@@ -54,7 +68,7 @@ function Header({
   toggleTheme,
 }: AudioProps & { filter: (s: string) => void; dark: boolean; toggleTheme: () => void }) {
   const [panel, open] = useState('')
-  const top = useRef<HTMLElement>(null)
+  const top = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const outside = (e: Event) => {
       if (!top.current?.contains(e.target as Node)) open('')
@@ -70,10 +84,10 @@ function Header({
     }
   }, [])
   return (
-    <header className="m-header" ref={top}>
+    <div className="m-header" ref={top}>
       <div className="m-wrap m-head">
         <Wordmark />
-        <nav className={'m-links ' + (panel === 'menu' ? 'm-open' : '')} aria-label="Primary">
+        <div className={'m-links ' + (panel === 'menu' ? 'm-open' : '')}>
           <a
             href="#components"
             onClick={() => {
@@ -92,16 +106,15 @@ function Header({
           >
             Liquid Glass
           </a>
-          <a href="/docs">Docs</a>
-          <a href={AUTHOR.url}>Umesh</a>
-        </nav>
+          <a href="?playground=launch&docs=1">Docs</a>
+        </div>
         <div className="m-nav-actions">
           <a
             className="mp-github"
             href="https://github.com/21H2/motion27"
             aria-label="View source on GitHub"
           >
-            <img src={githubMark} width="16" height="16" alt="GitHub" />
+            <img src={githubMark} width="16" height="16" alt="" />
           </a>
           <button
             className="mp-theme"
@@ -135,7 +148,7 @@ function Header({
           </div>
         )}
       </div>
-    </header>
+    </div>
   )
 }
 // Layout adapted from ibelick/motion-primitives (MIT). See vendor/motion-primitives/LICENSE.
@@ -147,26 +160,25 @@ function Hero(props: AudioProps) {
           <h1>UI kit to make beautiful, animated interfaces, faster.</h1>
           <p>
             Beautifully designed iOS motion components. Easy to integrate. Customizable. Open Source.
-            Built for engineers and designers. Motion 27 is a React motion library with 27 presets
-            and 24 Liquid Glass components, including Genie animation for React.
+            Built for engineers and designers.
           </p>
         </div>
         <div className="mp-intro-actions">
-          <a href="/docs">
+          <a href="?playground=launch&docs=1">
             Explore Docs <ArrowRight size={16} />
           </a>
           <a href="https://github.com/21H2/motion27">
             <img src={githubMark} width="16" height="16" alt="" /> View on GitHub
           </a>
         </div>
-        <span>{EXAMPLE_COUNT} interactive examples for React.</span>
+        <span>45 interactive examples for React.</span>
       </section>
       <section className="mp-showcase mp-phone-showcase">
         <div className="mp-example">
           <GeniePhone {...props} />
         </div>
         <div className="mp-example-caption">
-          <a href={componentPath('launch')}>
+          <a href="?playground=launch">
             Genie opening &amp; closing <ArrowUpRight size={13} />
           </a>
           <span>Tap an app. Swipe up, even mid-launch.</span>
@@ -190,7 +202,7 @@ const catalog: Example[] = [
     glass,
     title,
     group: 'Liquid Glass',
-    href: glassPath(glass),
+    href: '?glass=' + glass,
   })),
   ...groups.flatMap((g) =>
     g.ids.map((preset) => ({
@@ -198,7 +210,7 @@ const catalog: Example[] = [
       preset,
       title: libraryEntries.find((e) => e.id === preset)!.title,
       group: g.title,
-      href: componentPath(preset),
+      href: '?playground=' + preset,
     })),
   ),
 ]
@@ -394,7 +406,7 @@ export function Site() {
   const [dark, setDark] = useState(false)
   const [category, filter] = useState('All')
   const [query, search] = useState('')
-  const [limit, more] = useState(catalog.length)
+  const [limit, more] = useState(12)
   const [volume, change] = useState(7 / 16)
   function select(group: string) {
     filter(group)
@@ -433,7 +445,6 @@ export function Site() {
         dark={dark}
         toggleTheme={() => setDark(!dark)}
       />
-      <main>
       <Hero volume={volume} change={change} />
       <section className="m-directory" id="components">
         <div className="m-wrap">
@@ -488,8 +499,15 @@ export function Site() {
           )}
         </div>
       </section>
-      </main>
-      <SiteFooter />
+      <div className="m-bottom m-wrap">
+        <Wordmark />
+        <a href="?playground=launch">
+          Open playground <ArrowRight size={15} />
+        </a>
+        <a href={npmURL}>
+          @mushe/motion27 <ArrowUpRight size={14} />
+        </a>
+      </div>
     </div>
   )
 }

@@ -186,7 +186,7 @@ try {
   )
   await page.locator('.m-card-title').filter({ hasText: 'Volume slider' }).click()
   await page.locator('.studio').waitFor()
-  assert.ok(page.url().includes('/glass/volume'))
+  assert.ok(page.url().endsWith('?glass=volume'))
   assert.deepEqual(errors, [])
   console.log(
     'Homepage Genie interrupts, touch and keyboard, reduced motion, audio, volume, search, 45 links, responsive layout and mobile navigation passed.',

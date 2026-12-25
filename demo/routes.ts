@@ -65,9 +65,9 @@ export function parseRoute(url: string): Route {
 }
 
 export function canonicalPath(route: Route) {
-  if (route.kind === 'docs') return '/docs'
-  if (route.kind === 'studio') return componentPath(route.id)
-  if (route.kind === 'glass') return glassPath(route.id)
+  if (route.kind === 'docs') return '/?playground=launch&docs=1'
+  if (route.kind === 'studio') return '/?playground=' + route.id
+  if (route.kind === 'glass') return '/?glass=' + route.id
   if (route.kind === 'reference') return '/reference-studio.html'
   return '/'
 }

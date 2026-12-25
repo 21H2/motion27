@@ -53,24 +53,35 @@ import '../src/styles.css'
 import './device.css'
 import './main.css'
 import { Site, Wordmark } from './site'
-import {
-  currentUrl,
-  navigate,
-  parseRoute,
-  componentPath,
-  glassPath,
-  type Route,
-} from './routes'
-import { applyDocumentSeo } from './seo'
-import { Docs } from './Docs'
-import { SiteFooter } from './SiteFooter'
 import './studioLight.css'
 import './studio.css'
-import './site.css'
-import './docs.css'
 import { StudioGuide } from './StudioGuide'
+import { parseRoute, currentUrl } from './routes'
+import { applyDocumentSeo } from './seo'
 
 const audit = marked.parse(auditText, { async: false })
+
+function readLocation(url?: string) {
+  const href =
+    url ?? (typeof window === 'undefined' ? 'https://motion27.umesh.lol/' : window.location.href)
+  const parsed = new URL(href, 'https://motion27.umesh.lol')
+  const params = new URLSearchParams(parsed.search)
+  const route = parseRoute(href)
+  if (!params.has('playground') && !params.has('glass') && !params.has('docs')) {
+    if (route.kind === 'studio') params.set('playground', route.id)
+    if (route.kind === 'glass') params.set('glass', route.id)
+    if (route.kind === 'docs') {
+      params.set('playground', 'launch')
+      params.set('docs', '1')
+    }
+  }
+  const referenceMode = parsed.pathname.endsWith('/reference-studio.html')
+  return {
+    referenceMode,
+    params,
+    isStudio: referenceMode || params.has('glass') || params.has('playground'),
+  }
+}
 
 function snippet(id: Preset, device: Device, settings: Spring, cornerLag: number) {
   const launch = id === 'launch' || id === 'close'
@@ -239,25 +250,32 @@ function Slider({
     </label>
   )
 }
-function App({ route }: { route: Route }) {
-  const referenceMode = route.kind === 'reference'
-  const startId: Preset = route.kind === 'studio' ? route.id : 'launch'
-  const startDevice: Device = referenceMode ? 'iphone' : 'ipad'
+function App({
+  referenceMode,
+  params,
+}: {
+  referenceMode: boolean
+  params: URLSearchParams
+}) {
   const [view, setView] = useState('preview')
-  const [id, setID] = useState<Preset>(startId),
-    [device, setDevice] = useState<Device>(startDevice),
+  const [id, setID] = useState<Preset>('launch'),
+    [device, setDevice] = useState<Device>(referenceMode ? 'iphone' : 'ipad'),
     [filter, search] = useState(''),
-    [dialog, show] = useState(route.kind === 'studio' && route.docs ? 'docs' : ''),
+    [dialog, show] = useState(params.has('docs') ? 'docs' : ''),
     [copied, copy] = useState(false),
     [side, sidebar] = useState(''),
     [full, focus] = useState(false)
-  const [glass, setGlass] = useState<GlassId | null>(route.kind === 'glass' ? route.id : null)
+  const [glass, setGlass] = useState<GlassId | null>(() => {
+    if (referenceMode) return null
+    const page = params.get('glass')
+    return glassEntries.find(([key]) => key === page)?.[0] ?? null
+  })
   const [level, setLevel] = useState(7 / 16)
   const [glassSettings, configureGlass] = useState(initialGlass)
   const selectedGlass = glassEntries.find(([key]) => key === glass)
   const [cornerLag, setCornerLag] = useState(1)
   const [edge, setEdge] = useState<'bottom' | 'top'>('bottom')
-  const [settings, configure] = useState<Spring>(() => springFor(startId, startDevice)),
+  const [settings, configure] = useState<Spring>(presets.launch),
     [speed, rate] = useState(1),
     [loop, repeat] = useState(false),
     [phase, setPhase] = useState<SiriPhase>('listening')
@@ -313,9 +331,10 @@ function App({ route }: { route: Route }) {
   function select(next: NavId, auto = false) {
     setView('preview')
     if (!referenceMode) {
-      const path = isGlass(next) ? glassPath(next.slice(6) as GlassId) : componentPath(next)
-      navigate(path, true)
-      applyDocumentSeo(parseRoute(path))
+      const url = new URL(location.href)
+      url.search = ''
+      url.searchParams.set(isGlass(next) ? 'glass' : 'playground', isGlass(next) ? next.slice(6) : next)
+      if (location.protocol !== 'file:') history.replaceState(null, '', url)
     }
     if (isGlass(next)) {
       setGlass(next.slice(6) as GlassId)
@@ -357,8 +376,8 @@ function App({ route }: { route: Route }) {
   }
   useEffect(() => {
     if (referenceMode) return
-    if (route.kind === 'studio') select(route.id)
-    if (route.kind === 'glass') select(`glass-${route.id}`)
+    const start = libraryEntries.find((e) => e.id === params.get('playground'))
+    if (start) select(start.id)
     requestAnimationFrame(() =>
       document.querySelector('nav .current')?.scrollIntoView({ block: 'nearest' }),
     )
@@ -425,7 +444,6 @@ function App({ route }: { route: Route }) {
     list: list.filter(({ name }) => name.toLowerCase().includes(filter.toLowerCase().trim())),
   }))
   return (
-    <div className={referenceMode ? undefined : 'studio-page'}>
     <div className={'studio ' + (referenceMode ? '' : 'm-light ') + (full ? 'focus ' : '') + side}>
       <header>
         <div className="brand">
@@ -536,8 +554,6 @@ function App({ route }: { route: Route }) {
         {!referenceMode && (
           <div className="studio-topbar">
             <div className="studio-breadcrumb">
-              <a href="/">Motion 27</a>
-              <span>/</span>
               <a href="/#components">Components</a>
               <span>/</span>
               <strong>{item.title}</strong>
@@ -900,40 +916,12 @@ function App({ route }: { route: Route }) {
         </article>
       </dialog>
     </div>
-      {!referenceMode && (
-        <article className="studio-seo">
-          <h2>{item.title} in React</h2>
-          <p>{item.description}</p>
-          <p>{item.hint}</p>
-          <pre>
-            <code>{code}</code>
-          </pre>
-          <p>
-            Install <code>@mushe/motion27</code> and copy this example into a React project.{' '}
-            <a href="/docs">Read the documentation</a>.
-          </p>
-        </article>
-      )}
-      {!referenceMode && <SiteFooter />}
-    </div>
   )
 }
-
 export function DemoApp({ url }: { url?: string }) {
-  const [route, setRoute] = useState(() => parseRoute(url ?? currentUrl()))
+  const { referenceMode, params, isStudio } = readLocation(url)
   useEffect(() => {
-    applyDocumentSeo(route)
-    const sync = () => setRoute(parseRoute(currentUrl()))
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
-  }, [route])
-  if (route.kind === 'docs') return <Docs />
-  if (route.kind === 'home') return <Site />
-  return <App key={canonicalKey(route)} route={route} />
-}
-
-function canonicalKey(route: Route) {
-  if (route.kind === 'studio') return 'studio-' + route.id
-  if (route.kind === 'glass') return 'glass-' + route.id
-  return route.kind
+    applyDocumentSeo(parseRoute(currentUrl()))
+  }, [])
+  return isStudio ? <App referenceMode={referenceMode} params={params} /> : <Site />
 }

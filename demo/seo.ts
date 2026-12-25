@@ -1,12 +1,6 @@
 import { glassEntries, type GlassId } from './glassPreview'
 import { libraryEntries } from './libraryCatalog'
-import {
-  SITE_ORIGIN,
-  canonicalPath,
-  componentPath,
-  glassPath,
-  type Route,
-} from './routes'
+import { SITE_ORIGIN, canonicalPath, type Route } from './routes'
 import type { Preset } from '../src'
 
 export const AUTHOR = {
@@ -40,7 +34,7 @@ const home: PageSeo = {
 }
 
 const docs: PageSeo = {
-  path: '/docs',
+  path: '/?playground=launch&docs=1',
   title: 'Motion 27 Docs: Install Guide for the React Library',
   description:
     'Install @mushe/motion27 and add iOS style animations to React. Copy Genie, spring and liquid glass React component examples from the docs. Try the live demo.',
@@ -292,12 +286,12 @@ export function seoFor(route: Route): PageSeo {
   if (route.kind === 'studio') {
     const entry = libraryEntries.find((item) => item.id === route.id)!
     const copy = componentCopy[route.id]
-    return { path: componentPath(route.id), h1: entry.title, ...copy }
+    return { path: '/?playground=' + route.id, h1: entry.title, ...copy }
   }
   if (route.kind === 'glass') {
     const entry = glassEntries.find(([id]) => id === route.id)!
     const copy = glassCopy[route.id]
-    return { path: glassPath(route.id), h1: entry[1], ...copy }
+    return { path: '/?glass=' + route.id, h1: entry[1], ...copy }
   }
   return home
 }
@@ -315,7 +309,7 @@ export function allPages(): PageSeo[] {
 
 export function canonicalUrl(route: Route) {
   const path = canonicalPath(route)
-  return SITE_ORIGIN + (path === '/' ? '/' : path)
+  return SITE_ORIGIN + path
 }
 
 export function jsonLd(route: Route) {

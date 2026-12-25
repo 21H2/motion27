@@ -318,7 +318,7 @@ All components accept open and optional device (iphone or ipad), response in mil
 
 ## Run the playground from source
 
-The playground and test suites live in the source project. From that project you can run the development server or serve `playground-dist` after building.
+The playground and test suites live in the source project. From that project you can run the development server or open `playground-dist/index.html` after building.
 
 ```sh
 npm ci
@@ -329,7 +329,7 @@ Browse the component gallery or press `/` to search. Click a card title to open 
 
 Glass previews start with no background. Choose a scene below the component to inspect refraction, or select None to return to the plain view. App and status icons in the demo come from [Apps by Apple](https://www.apple.com/apps/) and the [iPhone User Guide](https://support.apple.com/guide/iphone/learn-the-meaning-of-iphone-status-icons-iphef7bb57dc/ios). These assets belong to Apple and are excluded from the npm library.
 
-In the playground at `/components/launch`, choose Compact or Wide, then play, reverse or scrub the timeline. Try archiving a message in Mail, changing notification settings, deleting and restoring a photo, or pulling down Control Center. These iOS-style examples use local sample content. They do not send messages, play audio or change device settings. The inspector lets you adjust springs, edge pull, assistant phase and reduced motion. View code generates a working integration example using the selected profile and spring.
+In the playground at `/?playground=launch`, choose Compact or Wide, then play, reverse or scrub the timeline. Try archiving a message in Mail, changing notification settings, deleting and restoring a photo, or pulling down Control Center. These iOS-style examples use local sample content. They do not send messages, play audio or change device settings. The inspector lets you adjust springs, edge pull, assistant phase and reduced motion. View code generates a working integration example using the selected profile and spring.
 
 In **Genie open**, click a project icon and drag upward from the lower edge before the panel settles. Try 0.25× playback to see the far edge lead. Choose Top to mirror the pull or Genie close to start with an open project. Each of the three icons has its own origin. The **Button expand** example opens a size picker and downloads a locally generated PNG. Search and the assistant accept top-edge pulls. Input panels and sheets accept upward pulls, and swipe actions follow horizontal dragging.
 
@@ -352,7 +352,7 @@ npm run profile
 npm pack
 ```
 
-Set CHROMIUM_PATH to an installed compatible Chromium executable to reuse it. The browser suite opens a temporary local Vite server. The build produces the typed ESM package in dist and a prerendered docs site in `playground-dist`, with separate JavaScript, CSS and image files. The demo dependencies, fonts, icon artwork and browser test tools are excluded from the npm archive.
+Set CHROMIUM_PATH to an installed compatible Chromium executable to reuse it. The browser suite opens a temporary local Vite server. The build produces the typed ESM package in dist and a standalone HTML playground. The demo dependencies, fonts, icon artwork and browser test tools are excluded from the npm archive.
 
 The library build runs `npm run calibrate` on the normalized measurements. Check the generated coefficients with `npm run calibrate -- --check`. Only the coefficients ship. The recording, measurements and fitting code stay outside the npm archive.
 

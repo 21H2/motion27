@@ -15,7 +15,7 @@ try {
     if (m.type() === 'error') errors.push(m.text())
   })
   page.setDefaultTimeout(7000)
-  await page.goto('http://127.0.0.1:5118/components/launch')
+  await page.goto('http://127.0.0.1:5118/?playground=launch')
   const role = (role, name) => page.getByRole(role, { name, exact: true })
   const button = (name) => role('button', name)
   const choose = async (name) => {

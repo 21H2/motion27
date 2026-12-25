@@ -7,14 +7,18 @@ const origin = 'https://motion27.umesh.lol'
 
 function fileFor(path) {
   if (path === '/') return join(outDir, 'index.html')
-  return join(outDir, path.replace(/^\//, ''), 'index.html')
+  const url = new URL(path, origin)
+  const glass = url.searchParams.get('glass')
+  const playground = url.searchParams.get('playground')
+  if (glass) return join(outDir, 'glass', glass, 'index.html')
+  if (url.searchParams.has('docs')) return join(outDir, 'docs-preview', 'index.html')
+  if (playground) return join(outDir, 'components', playground, 'index.html')
+  return join(outDir, 'index.html')
 }
 
 function inject(template, head, html) {
   let page = template.replace(/<title>[\s\S]*?<\/title>\s*/i, '')
   page = page.replace(/<meta\s+name="description"[^>]*>\s*/i, '')
-  if (!page.includes('rel="icon"'))
-    page = page.replace('</head>', '    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />\n  </head>')
   page = page.replace('</head>', `    ${head}\n  </head>`)
   if (!page.includes('<div id="root"></div>') && !page.includes('<div id="root">'))
     throw new Error('Missing root element in template')
@@ -22,7 +26,9 @@ function inject(template, head, html) {
   return page
 }
 
-const { render, allPages } = await import(pathToFileURL(join(process.cwd(), 'playground-ssr/entry-server.js')).href)
+const { render, allPages } = await import(
+  pathToFileURL(join(process.cwd(), 'playground-ssr/entry-server.js')).href
+)
 const pages = allPages()
 const template = readFileSync(join(outDir, 'index.html'), 'utf8')
 for (const page of pages) {
@@ -47,7 +53,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${pages
   .map(
     (page) => `  <url>
-    <loc>${origin}${page.path === '/' ? '/' : page.path}</loc>
+    <loc>${origin}${page.path}</loc>
   </url>`,
   )
   .join('\n')}
