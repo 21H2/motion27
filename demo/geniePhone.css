@@ -51,6 +51,7 @@
   height: 100%;
   color: white;
 }
+.gp-frame .screen picture,
 .gp-frame .wallpaper {
   position: absolute;
   inset: 0;
@@ -81,16 +82,20 @@
 }
 .gp-frame .status {
   z-index: 4;
-  top: 22px;
-  left: 36px;
-  right: 28px;
-  color: white;
+  top: 21px;
+  left: 32px;
+  right: 27px;
+  color: #111;
+  text-shadow: none;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .gp-frame .status svg.status-indicators {
-  filter: none;
+  filter: invert(1);
 }
 .gp-frame .widgets {
-  top: 72px;
+  top: 68px;
   left: 27px;
   right: 27px;
 }
@@ -112,20 +117,88 @@
 }
 .gp-frame .gp-widget .weather {
   background:
-    radial-gradient(ellipse at 4% 90%, #caddf55c, transparent 42%),
-    radial-gradient(ellipse at 95% 70%, #ceddf873, transparent 34%),
-    linear-gradient(164deg, #1163cde6, #5ba9ede0 64%, #9cbfead9);
+    radial-gradient(ellipse at 8% 92%, #d7e8ff66, transparent 46%),
+    linear-gradient(168deg, #1a6fd4f2, #4ea0e8ea 58%, #8ebce8e0);
+  padding: 14px 14px 12px;
+  align-items: flex-start;
+  text-align: left;
+}
+.gp-frame .gp-widget .weather b {
+  font-size: 13px;
+  font-weight: 560;
+}
+.gp-frame .gp-widget .weather strong {
+  font-size: 42px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 2px 0 8px;
+}
+.gp-frame .gp-findmy {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: white;
+  text-shadow: 0 1px 2px #0006;
+  background: #d7e4cf;
+}
+.gp-frame .gp-findmy-map {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0000 58%, #1c2418cc),
+    repeating-linear-gradient(90deg, transparent 0 28px, #ffffff28 28px 29px),
+    repeating-linear-gradient(18deg, transparent 0 34px, #ffffff22 34px 35px),
+    linear-gradient(118deg, transparent 42%, #f4f1e8 43% 48%, transparent 49%),
+    linear-gradient(28deg, transparent 62%, #efe6c8 63% 67%, transparent 68%),
+    linear-gradient(#c9dcb8, #b7cfa4 46%, #a9c496);
+}
+.gp-frame .gp-findmy-pin {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #f4f4f6;
+  box-shadow: 0 0 0 3px white, 0 4px 10px #0003;
+  display: grid;
+  place-items: center;
+}
+.gp-frame .gp-findmy b,
+.gp-frame .gp-findmy strong,
+.gp-frame .gp-findmy small {
+  position: absolute;
+  left: 12px;
+  display: block;
+}
+.gp-frame .gp-findmy b {
+  bottom: 42px;
+  font-size: 11px;
+  font-weight: 560;
+}
+.gp-frame .gp-findmy strong {
+  bottom: 24px;
+  font-size: 13px;
+  font-weight: 640;
+}
+.gp-frame .gp-findmy small {
+  bottom: 10px;
+  font-size: 11px;
 }
 .gp-frame .apps {
-  top: 292px;
+  top: 286px;
   left: 22px;
   right: 22px;
-  row-gap: 18px;
+  row-gap: 16px;
 }
 .gp-frame .apps button {
   font-size: 11px;
-  font-weight: 510;
-  gap: 4px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  gap: 3px;
 }
 .gp-frame .gp-page-apps {
   top: 86px;
@@ -154,10 +227,10 @@
 .gp-search {
   position: absolute;
   left: 50%;
-  bottom: 148px;
+  bottom: 146px;
   translate: -50%;
-  height: 32px;
-  padding: 0 14px;
+  height: 30px;
+  padding: 0 13px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -166,6 +239,7 @@
   font-weight: 560;
   color: white;
   pointer-events: none;
+  background: #ffffff2e;
 }
 .gp-pager {
   position: absolute;
@@ -175,9 +249,11 @@
   z-index: 2;
 }
 .gp-pager .m27g-pages {
-  height: 22px;
-  padding: 0 10px;
-  gap: 7px;
+  height: 16px;
+  padding: 0 8px;
+  gap: 6px;
+  background: transparent;
+  box-shadow: none;
 }
 .gp-pager .m27g-pages i {
   width: 7px;
@@ -411,8 +487,21 @@
 }
 .gp-frame .home .app-icon {
   box-shadow:
-    0 2px 4px #13132110,
-    0 1px 12px #10112209;
+    0 1px 1px #00000014,
+    0 6px 14px #1a140c22;
+}
+.gp-frame .gp-ios-icon > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+}
+.gp-frame .home {
+  color: white;
+  text-shadow: 0 1px 2px #00000066;
 }
 .gp-frame .screen button[data-app]:focus-visible,
 .gp-frame .gp-folder:focus-visible {

@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronRight, Heart, Globe, Play, ArrowUp, Search, Share } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Heart, Globe, Play, ArrowUp, Search, Share, Cloud, Sun, User } from 'lucide-react'
 import {
   AppTransition,
   GlassPageControl,
@@ -12,7 +12,7 @@ import {
   useReducedMotion,
 } from '../src'
 import { usePlayer } from './usePlayer'
-import { Icon, WidgetFace } from './art'
+import { PhoneIcon } from './ios27Icons'
 import { AppView, Status } from './scenes'
 import { Listening } from './listening'
 import valley from './media/valley.jpg'
@@ -21,6 +21,7 @@ import dawn from './media/dawn.jpg'
 import ridge from './media/ridge.jpg'
 import bezel from './media/device/iphone-17-black.png'
 import wallpaper from './media/device/ios27-wallpaper.webp'
+import wallpaperAvif from './media/device/ios27-wallpaper.avif'
 import '../src/glass.css'
 import './geniePhone.css'
 
@@ -28,23 +29,23 @@ type AudioProps = { volume: number; change: (level: number) => void }
 const grid = [
   'FaceTime',
   'Calendar',
+  'Photos',
   'Camera',
   'Mail',
   'Notes',
   'Reminders',
   'Clock',
+  'News',
+  'TV',
+  'Games',
+  'Shortcuts',
   'Maps',
-  'Weather',
-  'Books',
   'Health',
   'Wallet',
-  'Settings',
   'Files',
-  'Podcasts',
-  'Music',
 ]
-const dock = ['Phone', 'Safari', 'Messages', 'Photos']
-const folderApps = ['TV', 'Calculator', 'Shortcuts', 'Voice Memos']
+const dock = ['Phone', 'Safari', 'Messages', 'Music']
+const folderApps = ['Calculator', 'Voice Memos', 'Books', 'Podcasts']
 const photos = [valley, dusk, ridge, dawn]
 const duration = settleTime(presets.launch)
 const DEVICE = { width: 450, height: 920, screen: { x: 24, y: 23, w: 402, h: 874 } }
@@ -116,10 +117,38 @@ const PhoneApp = memo(function PhoneApp({ name, volume, change }: { name: string
   return <AppView name={name} />
 })
 
+function PhoneWidget({ name }: { name: string }) {
+  if (name === 'Find My')
+    return (
+      <span className="gp-findmy widget">
+        <span className="gp-findmy-map" />
+        <span className="gp-findmy-pin">
+          <User size={22} fill="#8e8e93" color="#8e8e93" />
+        </span>
+        <b>Now</b>
+        <strong>Channel St</strong>
+        <small>San Francisco, CA</small>
+      </span>
+    )
+  return (
+    <span className="weather widget">
+      <b>San Francisco</b>
+      <strong>54°</strong>
+      <span className="wicon">
+        <Sun fill="#ffe340" stroke="#ffe340" size={18} />
+        <Cloud size={20} fill="white" stroke="white" />
+      </span>
+      Partly Cloudy
+      <br />
+      H:57° L:49°
+    </span>
+  )
+}
+
 function Tile({ name }: { name: string }) {
   return (
     <button aria-label={'Open ' + name} data-app={name}>
-      <Icon name={name} size={60} />
+      <PhoneIcon name={name} size={60} />
       {!dock.includes(name) && name}
     </button>
   )
@@ -143,10 +172,10 @@ const HomeIcons = memo(function HomeIcons({
       <div className="gp-pages" data-page={page}>
         <div className="gp-page" hidden={page !== 0} inert={page !== 0}>
           <div className="widgets">
-            {['Weather', 'Calendar'].map((name) => (
+            {['Weather', 'Find My'].map((name) => (
               <button data-app={name} key={name} aria-label={'Open ' + name + ' widget'}>
-                <GlassSurface className="gp-widget" radius={28} appearance="dark" material="regular">
-                  <WidgetFace name={name} />
+                <GlassSurface className="gp-widget" radius={28} appearance="light" material="regular">
+                  <PhoneWidget name={name} />
                 </GlassSurface>
                 {name}
               </button>
@@ -166,9 +195,9 @@ const HomeIcons = memo(function HomeIcons({
               aria-expanded={folder}
               onClick={() => setFolder(true)}
             >
-              <GlassSurface className="gp-folder-face" radius={16} appearance="dark">
+              <GlassSurface className="gp-folder-face" radius={16} appearance="light">
                 {folderApps.map((name) => (
-                  <Icon key={name} name={name} size={24} />
+                  <PhoneIcon key={name} name={name} size={24} />
                 ))}
               </GlassSurface>
               Utilities
@@ -179,14 +208,14 @@ const HomeIcons = memo(function HomeIcons({
           </div>
         </div>
       </div>
-      <GlassSurface className="gp-search" radius="capsule" appearance="dark">
+      <GlassSurface className="gp-search" radius="capsule" appearance="light">
         <Search size={13} strokeWidth={2.6} />
         Search
       </GlassSurface>
       <div className="gp-pager">
         <GlassPageControl count={2} value={page} onValueChange={setPage} label="Home Screen page" />
       </div>
-      <GlassSurface className="dock" radius={38} appearance="dark" floating>
+      <GlassSurface className="dock" radius={38} appearance="light" floating>
         {dock.map((name) => (
           <Tile key={name} name={name} />
         ))}
@@ -199,7 +228,7 @@ const HomeIcons = memo(function HomeIcons({
         reducedMotion={reduced}
         aria-hidden={!folder}
       >
-        <GlassSurface className="gp-folder-panel" radius={36} appearance="dark">
+        <GlassSurface className="gp-folder-panel" radius={36} appearance="light">
           <strong>Utilities</strong>
           <div className="gp-folder-grid">
             {folderApps.map((name) => (
@@ -343,11 +372,14 @@ export function GeniePhone({ volume, change }: AudioProps) {
             <GlassScene
               className="gp-glass"
               material="regular"
-              appearance="dark"
+              appearance="light"
               specular={false}
               reducedMotion={reduced}
             >
-              <img className="wallpaper" src={wallpaper} alt="" draggable={false} />
+              <picture>
+                <source srcSet={wallpaperAvif} type="image/avif" />
+                <img className="wallpaper" src={wallpaper} alt="" draggable={false} decoding="async" />
+              </picture>
               <div className="gp-scene" ref={scene}>
                 <div className="home" ref={home} inert={busy}>
                   <HomeIcons
@@ -373,10 +405,10 @@ export function GeniePhone({ volume, change }: AudioProps) {
                   reducedMotion={reduced}
                   icon={
                     app.widget ? (
-                      <WidgetFace name={app.name} />
+                      <PhoneWidget name={app.name} />
                     ) : (
                       <div className="iconCover">
-                        <Icon name={app.name} size="100%" />
+                        <PhoneIcon name={app.name} size="100%" />
                       </div>
                     )
                   }
