@@ -3,6 +3,15 @@ valley https://images.unsplash.com/photo-1470770841072-f978cf4d019e
 dusk https://images.unsplash.com/photo-1519681393784-d120267933ba
 dawn https://images.unsplash.com/photo-1470252649378-9c29740c9fa8
 
+iOS 27 home screen icons on the phone demo © Apple Inc. — App Store artwork
+(itunes.apple.com lookup, is1-ssl.mzstatic.com). Settings and App Store were
+omitted because those apps are not distributed with App Store icon artwork.
+
+iOS 27 default light home wallpaper © Apple Inc.
+Highest-resolution official file used: 1320×2868, cropped to the iPhone 17
+display (1206×2622).
+
+Older apple.com/apps chiclet icons remain in demo/media/apple for the rest of the site.
 Apple app icons © Apple Inc. — https://www.apple.com/apps/
 FaceTime https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/facetime_chiclet__dkfd0tacahua_xlarge_2x.png
 Calendar https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/calendar_chiclet__c1v02zaw5vgy_xlarge_2x.png
@@ -28,6 +37,11 @@ TV https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/tv_chiclet
 Calculator https://www.apple.com/v/apps/f/images/overview/apps/tier2/calculator_chiclet__f35da2cpbm6a_large_2x.png
 Shortcuts https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/shortcuts_chiclet__dexircp9ahm6_xlarge_2x.png
 Voice Memos https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/voice_memos_chiclet__f0y0h6dh2qaa_xlarge_2x.png
+
+Apple iPhone 17 product bezel © Apple Inc. — Apple Design Resources
+https://developer.apple.com/design/resources/
+https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-17.dmg
+PNG/iPhone 17/iPhone 17 - Black - Portrait.png (unmodified official file)
 
 Apple status indicators © Apple Inc. — https://support.apple.com/guide/iphone/learn-the-meaning-of-iphone-status-icons-iphef7bb57dc/ios
 battery https://ipcdn-web.apple.com/assets/v2/web/36f46c4b-57fe-45ff-bc07-df702d039bec

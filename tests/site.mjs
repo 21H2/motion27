@@ -26,7 +26,7 @@ try {
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('500 26px \"Inter Variable\"')))
   const screen = page.locator('.gp-frame .screen')
-  const icons = screen.locator('.home .app-icon img')
+  const icons = screen.locator('.home .gp-page:not([hidden]) .app-icon img, .home .dock .app-icon img')
   assert.equal(await icons.count(), 20)
   const images = await icons.evaluateAll(async (nodes) =>
     Promise.all(
@@ -39,7 +39,7 @@ try {
   )
   assert.equal(new Set(images).size, 20)
   assert.equal(await screen.locator('.status-indicators image').count(), 3)
-  assert.equal(await screen.locator('.wallpaper').count(), 0)
+  assert.equal(await screen.locator('.wallpaper').count(), 1)
   const waitPhone = async (state) =>
     page.locator('.gp-frame .screen[data-state="' + state + '"]').waitFor()
   const state = () => screen.getAttribute('data-state')
@@ -65,7 +65,7 @@ try {
   assert.match(await warp.evaluate((el) => el.style.clipPath), /^path/)
   await page.mouse.move(x - 12, bottom - 90)
   assert.ok((await warp.boundingBox()).width < caught.width)
-  assert.deepEqual(await warp.evaluate((el) => [el.offsetWidth, el.offsetHeight]), [393, 852])
+  assert.deepEqual(await warp.evaluate((el) => [el.offsetWidth, el.offsetHeight]), [402, 874])
   await page.mouse.up()
   await waitPhone('home')
   await button('1×').click()
