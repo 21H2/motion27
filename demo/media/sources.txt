@@ -29,6 +29,11 @@ Calculator https://www.apple.com/v/apps/f/images/overview/apps/tier2/calculator_
 Shortcuts https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/shortcuts_chiclet__dexircp9ahm6_xlarge_2x.png
 Voice Memos https://www.apple.com/v/apps/f/images/overview/apps/tier1/chiclets/voice_memos_chiclet__f0y0h6dh2qaa_xlarge_2x.png
 
+Apple iPhone 17 product bezel © Apple Inc. — Apple Design Resources
+https://developer.apple.com/design/resources/
+https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-17.dmg
+PNG/iPhone 17/iPhone 17 - Black - Portrait.png (unmodified official file)
+
 Apple status indicators © Apple Inc. — https://support.apple.com/guide/iphone/learn-the-meaning-of-iphone-status-icons-iphef7bb57dc/ios
 battery https://ipcdn-web.apple.com/assets/v2/web/36f46c4b-57fe-45ff-bc07-df702d039bec
 wifi https://ipcdn-web.apple.com/assets/v2/web/5606f8e0-c9d2-4096-86f7-14c45b7a5c03

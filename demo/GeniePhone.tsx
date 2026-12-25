@@ -1,6 +1,16 @@
 import { memo, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronRight, Heart, Globe, Play, ArrowUp, Share } from 'lucide-react'
-import { AppTransition, presets, settleTime, useAppSwipe, useReducedMotion } from '../src'
+import { ChevronLeft, ChevronRight, Heart, Globe, Play, ArrowUp, Search, Share } from 'lucide-react'
+import {
+  AppTransition,
+  GlassPageControl,
+  GlassScene,
+  GlassSurface,
+  MotionSurface,
+  presets,
+  settleTime,
+  useAppSwipe,
+  useReducedMotion,
+} from '../src'
 import { usePlayer } from './usePlayer'
 import { Icon, WidgetFace } from './art'
 import { AppView, Status } from './scenes'
@@ -9,6 +19,9 @@ import valley from './media/valley.jpg'
 import dusk from './media/dusk.jpg'
 import dawn from './media/dawn.jpg'
 import ridge from './media/ridge.jpg'
+import bezel from './media/device/iphone-17-black.png'
+import wallpaper from './media/device/ios27-wallpaper.webp'
+import '../src/glass.css'
 import './geniePhone.css'
 
 type AudioProps = { volume: number; change: (level: number) => void }
@@ -31,8 +44,10 @@ const grid = [
   'Music',
 ]
 const dock = ['Phone', 'Safari', 'Messages', 'Photos']
+const folderApps = ['TV', 'Calculator', 'Shortcuts', 'Voice Memos']
 const photos = [valley, dusk, ridge, dawn]
 const duration = settleTime(presets.launch)
+const DEVICE = { width: 450, height: 920, screen: { x: 24, y: 23, w: 402, h: 874 } }
 
 function PhotoRoll() {
   const [index, select] = useState(0)
@@ -104,38 +119,98 @@ const PhoneApp = memo(function PhoneApp({ name, volume, change }: { name: string
 function Tile({ name }: { name: string }) {
   return (
     <button aria-label={'Open ' + name} data-app={name}>
-      <Icon name={name} />
+      <Icon name={name} size={60} />
       {!dock.includes(name) && name}
     </button>
   )
 }
 
-const HomeIcons = memo(function HomeIcons() {
+const HomeIcons = memo(function HomeIcons({
+  page,
+  setPage,
+  folder,
+  setFolder,
+  reduced,
+}: {
+  page: number
+  setPage: (page: number) => void
+  folder: boolean
+  setFolder: (open: boolean) => void
+  reduced: boolean
+}) {
   return (
     <>
-      <div className="widgets">
-        {['Weather', 'Calendar'].map((name) => (
-          <button data-app={name} key={name} aria-label={'Open ' + name + ' widget'}>
-            <WidgetFace name={name} />
-            {name}
-          </button>
-        ))}
+      <div className="gp-pages" data-page={page}>
+        <div className="gp-page" hidden={page !== 0} inert={page !== 0}>
+          <div className="widgets">
+            {['Weather', 'Calendar'].map((name) => (
+              <button data-app={name} key={name} aria-label={'Open ' + name + ' widget'}>
+                <GlassSurface className="gp-widget" radius={28} appearance="dark" material="regular">
+                  <WidgetFace name={name} />
+                </GlassSurface>
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="apps">
+            {grid.map((name) => (
+              <Tile key={name} name={name} />
+            ))}
+          </div>
+        </div>
+        <div className="gp-page" hidden={page !== 1} inert={page !== 1}>
+          <div className="apps gp-page-apps">
+            <button
+              className="gp-folder"
+              aria-label="Open Utilities folder"
+              aria-expanded={folder}
+              onClick={() => setFolder(true)}
+            >
+              <GlassSurface className="gp-folder-face" radius={16} appearance="dark">
+                {folderApps.map((name) => (
+                  <Icon key={name} name={name} size={24} />
+                ))}
+              </GlassSurface>
+              Utilities
+            </button>
+            {folderApps.map((name) => (
+              <Tile key={name} name={name} />
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="apps">
-        {grid.map((name) => (
-          <Tile key={name} name={name} />
-        ))}
+      <GlassSurface className="gp-search" radius="capsule" appearance="dark">
+        <Search size={13} strokeWidth={2.6} />
+        Search
+      </GlassSurface>
+      <div className="gp-pager">
+        <GlassPageControl count={2} value={page} onValueChange={setPage} label="Home Screen page" />
       </div>
-      <div className="gp-pips" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="dock glass">
+      <GlassSurface className="dock" radius={38} appearance="dark" floating>
         {dock.map((name) => (
           <Tile key={name} name={name} />
         ))}
-      </div>
+      </GlassSurface>
+      <MotionSurface
+        kind="folder"
+        className="gp-folder-sheet"
+        open={folder}
+        device="iphone"
+        reducedMotion={reduced}
+        aria-hidden={!folder}
+      >
+        <GlassSurface className="gp-folder-panel" radius={36} appearance="dark">
+          <strong>Utilities</strong>
+          <div className="gp-folder-grid">
+            {folderApps.map((name) => (
+              <Tile key={name} name={name} />
+            ))}
+          </div>
+        </GlassSurface>
+      </MotionSurface>
+      {folder && (
+        <button className="gp-folder-dismiss" aria-label="Close folder" onClick={() => setFolder(false)} />
+      )}
     </>
   )
 })
@@ -144,6 +219,8 @@ type App = { name: string; source: { current: HTMLElement }; widget: boolean }
 export function GeniePhone({ volume, change }: AudioProps) {
   const [app, select] = useState<App>()
   const [speed, setSpeed] = useState(1)
+  const [page, setPage] = useState(0)
+  const [folder, setFolder] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
   const screen = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
@@ -165,7 +242,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
   useLayoutEffect(() => {
     const host = frame.current!
     const fit = () =>
-      host.style.setProperty('--phone-scale', String(host.getBoundingClientRect().width / 417))
+      host.style.setProperty('--phone-scale', String(host.getBoundingClientRect().width / DEVICE.width))
     fit()
     const observer = new ResizeObserver(fit)
     observer.observe(host)
@@ -186,7 +263,8 @@ export function GeniePhone({ volume, change }: AudioProps) {
     previousFocus.current = document.activeElement?.classList.contains('gp-try')
       ? null
       : source.closest('button')
-    select({ name, source: { current: source }, widget: source.classList.contains('widget') })
+    select({ name, source: { current: source }, widget: source.classList.contains('widget') || !!source.closest('.gp-widget') })
+    setFolder(false)
     go(true, 0)
   }
   function close() {
@@ -225,6 +303,11 @@ export function GeniePhone({ volume, change }: AudioProps) {
       role="group"
       aria-label="Genie app transition"
       onKeyDown={(e) => {
+        if (e.key === 'Escape' && folder) {
+          setFolder(false)
+          e.stopPropagation()
+          return
+        }
         if (e.key === 'Escape' && active) {
           close()
           e.stopPropagation()
@@ -232,7 +315,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
       }}
     >
       <div className="gp-frame" ref={frame}>
-        <div className="hardware phone">
+        <div className="iphone17">
           <div
             ref={screen}
             tabIndex={-1}
@@ -240,7 +323,6 @@ export function GeniePhone({ volume, change }: AudioProps) {
             role="group"
             className="screen"
             data-state={phase}
-            data-dark-status={position < 0.9 || undefined}
             {...swipe.bind}
             onPointerDown={pointerDown}
             onLostPointerCapture={(e) => {
@@ -258,42 +340,64 @@ export function GeniePhone({ volume, change }: AudioProps) {
               if (tile && !busy) launch(tile.dataset.app!, tile.firstElementChild as HTMLElement)
             }}
           >
-            <div className="gp-scene" ref={scene}>
-              <div className="home" ref={home} inert={busy}>
-                <HomeIcons />
+            <GlassScene
+              className="gp-glass"
+              material="regular"
+              appearance="dark"
+              specular={false}
+              reducedMotion={reduced}
+            >
+              <img className="wallpaper" src={wallpaper} alt="" draggable={false} />
+              <div className="gp-scene" ref={scene}>
+                <div className="home" ref={home} inert={busy}>
+                  <HomeIcons
+                    page={page}
+                    setPage={setPage}
+                    folder={folder}
+                    setFolder={setFolder}
+                    reduced={reduced}
+                  />
+                </div>
               </div>
-            </div>
-            {app && busy && (
-              <AppTransition
-                source={app.source}
-                device="iphone"
-                scene={scene}
-                home={home}
-                open={active}
-                progress={position}
-                velocity={velocity}
-                gesture={swipe.gesture}
-                radius={61}
-                reducedMotion={reduced}
-                icon={
-                  app.widget ? (
-                    <WidgetFace name={app.name} />
-                  ) : (
-                    <div className="iconCover">
-                      <Icon name={app.name} size="100%" />
-                    </div>
-                  )
-                }
-              >
-                <PhoneApp name={app.name} volume={volume} change={change} />
-                <button className="gp-home" aria-label="Return to Home Screen" onClick={close}>
-                  <i className="handle" />
-                </button>
-              </AppTransition>
-            )}
-            <Status pad={false} hidden={false} />
-            <div className="island" aria-hidden />
+              {app && busy && (
+                <AppTransition
+                  source={app.source}
+                  device="iphone"
+                  scene={scene}
+                  home={home}
+                  open={active}
+                  progress={position}
+                  velocity={velocity}
+                  gesture={swipe.gesture}
+                  radius={62}
+                  reducedMotion={reduced}
+                  icon={
+                    app.widget ? (
+                      <WidgetFace name={app.name} />
+                    ) : (
+                      <div className="iconCover">
+                        <Icon name={app.name} size="100%" />
+                      </div>
+                    )
+                  }
+                >
+                  <PhoneApp name={app.name} volume={volume} change={change} />
+                  <button className="gp-home" aria-label="Return to Home Screen" onClick={close}>
+                    <i className="handle" />
+                  </button>
+                </AppTransition>
+              )}
+              <Status pad={false} hidden={false} />
+            </GlassScene>
           </div>
+          <img
+            className="iphone17-bezel"
+            src={bezel}
+            alt=""
+            draggable={false}
+            decoding="async"
+            loading="lazy"
+          />
         </div>
       </div>
       <div className="gp-controls">
