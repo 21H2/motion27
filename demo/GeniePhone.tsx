@@ -1,20 +1,17 @@
-import { memo, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import {
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  Globe,
-  Play,
-  ArrowUp,
-  Search,
-  Share,
-  Cloud,
-  Sun,
-  User,
-} from 'lucide-react'
+  memo,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useCallback,
+  type RefObject,
+  type PointerEvent,
+} from 'react'
+import { ChevronLeft, ChevronRight, Heart, Globe, Play, ArrowUp, Share } from 'lucide-react'
 import {
   AppTransition,
-  GlassPageControl,
+  GlassDock,
+  SearchReveal,
   GlassScene,
   GlassSurface,
   MotionSurface,
@@ -23,6 +20,8 @@ import {
   useAppSwipe,
   useReducedMotion,
 } from '../src'
+import { HomePages } from './HomePages'
+import { PhoneWidget } from './PhoneWidget'
 import { useAppStack } from './useAppStack'
 import { usePlayer } from './usePlayer'
 import { PhoneIcon } from './ios27Icons'
@@ -61,6 +60,7 @@ const dock = ['Phone', 'Safari', 'Messages', 'Music']
 const folderApps = ['Calculator', 'Voice Memos', 'Books', 'Podcasts']
 const photos = [valley, dusk, ridge, dawn]
 const duration = settleTime(presets.launch)
+const PhoneStatus = memo(Status)
 const DEVICE = { width: 450, height: 920, screen: { x: 24, y: 23, w: 402, h: 874 } }
 
 function PhotoRoll() {
@@ -130,39 +130,25 @@ const PhoneApp = memo(function PhoneApp({ name, volume, change }: { name: string
   return <AppView name={name} />
 })
 
-function PhoneWidget({ name }: { name: string }) {
-  if (name === 'Find My')
-    return (
-      <span className="gp-findmy widget">
-        <span className="gp-findmy-map" />
-        <span className="gp-findmy-pin">
-          <User size={22} fill="#8e8e93" color="#8e8e93" />
-        </span>
-        <b>Now</b>
-        <strong>Channel St</strong>
-        <small>San Francisco, CA</small>
-      </span>
-    )
-  return (
-    <span className="weather widget">
-      <b>San Francisco</b>
-      <strong>54°</strong>
-      <span className="wicon">
-        <Sun fill="#ffe340" stroke="#ffe340" size={18} />
-        <Cloud size={20} fill="white" stroke="white" />
-      </span>
-      Partly Cloudy
-      <br />
-      H:57° L:49°
-    </span>
-  )
-}
-
 function Tile({ name }: { name: string }) {
+  const badge = name === 'Phone' ? '37' : name === 'Messages' ? '385' : ''
   return (
     <button aria-label={'Open ' + name} data-app={name}>
-      <PhoneIcon name={name} size={60} />
-      {!dock.includes(name) && name}
+      {dock.includes(name) ? (
+        <span className="gp-dock-tile">
+          <PhoneIcon name={name} size={65} />
+          {badge && (
+            <span className="gp-badge" aria-hidden>
+              {badge}
+            </span>
+          )}
+        </span>
+      ) : (
+        <>
+          <PhoneIcon name={name} size={60} />
+          {name}
+        </>
+      )}
     </button>
   )
 }
@@ -170,11 +156,15 @@ function Tile({ name }: { name: string }) {
 const HomeIcons = memo(function HomeIcons({
   page,
   setPage,
+  wallpaperRef,
+  search,
   folder,
   setFolder,
   reduced,
 }: {
   page: number
+  wallpaperRef: RefObject<HTMLImageElement | null>
+  search: () => void
   setPage: (page: number) => void
   folder: boolean
   setFolder: (open: boolean) => void
@@ -182,14 +172,14 @@ const HomeIcons = memo(function HomeIcons({
 }) {
   return (
     <>
-      <div className="gp-pages" data-page={page}>
-        <div className="gp-page" hidden={page !== 0} inert={page !== 0}>
+      <HomePages page={page} setPage={setPage} reduced={reduced} search={search}>
+        <>
           <div className="widgets">
             {['Weather', 'Find My'].map((name) => (
               <button data-app={name} key={name} aria-label={'Open ' + name + ' widget'}>
-                <GlassSurface className="gp-widget" radius={28} appearance="light" material="regular">
+                <div className="gp-widget">
                   <PhoneWidget name={name} />
-                </GlassSurface>
+                </div>
                 {name}
               </button>
             ))}
@@ -199,8 +189,8 @@ const HomeIcons = memo(function HomeIcons({
               <Tile key={name} name={name} />
             ))}
           </div>
-        </div>
-        <div className="gp-page" hidden={page !== 1} inert={page !== 1}>
+        </>
+        <>
           <div className="apps gp-page-apps">
             <button
               className="gp-folder"
@@ -219,20 +209,13 @@ const HomeIcons = memo(function HomeIcons({
               <Tile key={name} name={name} />
             ))}
           </div>
-        </div>
-      </div>
-      <GlassSurface className="gp-search" radius="capsule" appearance="light">
-        <Search size={13} strokeWidth={2.6} />
-        Search
-      </GlassSurface>
-      <div className="gp-pager">
-        <GlassPageControl count={2} value={page} onValueChange={setPage} label="Home Screen page" />
-      </div>
-      <GlassSurface className="dock" radius={38} appearance="light" floating>
+        </>
+      </HomePages>
+      <GlassDock className="dock" wallpaper={wallpaperRef} radius={41}>
         {dock.map((name) => (
           <Tile key={name} name={name} />
         ))}
-      </GlassSurface>
+      </GlassDock>
       <MotionSurface
         kind="folder"
         className="gp-folder-sheet"
@@ -268,6 +251,13 @@ export function GeniePhone({ volume, change }: AudioProps) {
   const [speed, setSpeed] = useState(1)
   const [page, setPage] = useState(0)
   const [folder, setFolder] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const [query, setQuery] = useState('')
+  const search = useCallback(() => {
+    setQuery('')
+    setSearching(true)
+  }, [])
+  const wallpaperRef = useRef<HTMLImageElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const screen = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
@@ -330,7 +320,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
         widget: source.classList.contains('gp-widget'),
       },
     )
-    setFolder(false)
+    if (!source.closest('.gp-folder-sheet')) setFolder(false)
     player.seek(from)
     go(true, 0)
   }
@@ -354,9 +344,20 @@ export function GeniePhone({ volume, change }: AudioProps) {
   function tryDemo() {
     if (active) return close()
     const tile = home.current!.querySelector<HTMLElement>(
-      '.gp-page:not([hidden]) [data-app="Photos"] .app-icon, .dock [data-app="Safari"] .app-icon',
+      '.gp-page[aria-hidden="false"] [data-app="Photos"] .app-icon, .dock [data-app="Safari"] .gp-dock-tile',
     )!
     launch(tile.closest<HTMLButtonElement>('[data-app]')!.dataset.app!, tile)
+  }
+  const results = searching
+    ? [...grid, ...dock, ...folderApps, 'Weather', 'Find My']
+        .filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()))
+        .slice(0, 8)
+    : []
+  function openResult(name: string) {
+    setSearching(false)
+    if (!dock.includes(name)) setPage(folderApps.includes(name) ? 1 : 0)
+    const tile = home.current?.querySelector<HTMLButtonElement>(`[data-app="${name}"]`)
+    if (tile) launch(name, tile.firstElementChild as HTMLElement)
   }
   const phase =
     swipe.gesture?.phase === 'held'
@@ -374,7 +375,12 @@ export function GeniePhone({ volume, change }: AudioProps) {
       role="group"
       aria-label="Genie app transition"
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && folder) {
+        if (e.key === 'Escape' && searching) {
+          setSearching(false)
+          e.stopPropagation()
+          return
+        }
+        if (e.key === 'Escape' && folder && !active) {
           setFolder(false)
           e.stopPropagation()
           return
@@ -394,6 +400,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
             role="group"
             className="screen"
             data-state={phase}
+            data-light-status={!!app && app.name !== 'Find My' && position > 0.78}
             {...swipe.bind}
             onPointerDown={pointerDown}
             onLostPointerCapture={(e) => {
@@ -413,6 +420,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
           >
             <GlassScene
               className="gp-glass"
+              renderer="css"
               material="regular"
               appearance="light"
               specular={false}
@@ -421,10 +429,23 @@ export function GeniePhone({ volume, change }: AudioProps) {
               <div className="gp-scene" ref={scene}>
                 <picture>
                   <source srcSet={wallpaperAvif} type="image/avif" />
-                  <img className="wallpaper" src={wallpaper} alt="" draggable={false} decoding="async" />
+                  <img
+                    ref={wallpaperRef}
+                    className="wallpaper"
+                    src={wallpaper}
+                    alt=""
+                    draggable={false}
+                    decoding="async"
+                  />
                 </picture>
-                <div className="home" ref={home} inert={phase === 'open' || phase === 'held'}>
+                <div
+                  className="home"
+                  ref={home}
+                  inert={searching || phase === 'open' || phase === 'held'}
+                >
                   <HomeIcons
+                    wallpaperRef={wallpaperRef}
+                    search={search}
                     page={page}
                     setPage={setPage}
                     folder={folder}
@@ -434,6 +455,37 @@ export function GeniePhone({ volume, change }: AudioProps) {
                 </div>
               </div>
             </GlassScene>
+            {searching && (
+              <button
+                className="gp-search-dismiss"
+                aria-label="Dismiss app search"
+                onClick={() => setSearching(false)}
+              />
+            )}
+            <SearchReveal
+              className="gp-spotlight"
+              open={searching}
+              value={query}
+              onChange={setQuery}
+              placeholder="Search apps"
+              onDismiss={() => setSearching(false)}
+              onSubmit={() => {
+                if (results.length) openResult(results[0])
+              }}
+              reducedMotion={reduced}
+            >
+              {searching &&
+                (results.length ? (
+                  results.map((name) => (
+                    <button type="button" key={name} onClick={() => openResult(name)}>
+                      <PhoneIcon name={name} size={53} />
+                      {name}
+                    </button>
+                  ))
+                ) : (
+                  <span>No results</span>
+                ))}
+            </SearchReveal>
             {stack.flights.map((flight) => {
               const entry = flight.item
               const front = entry === app
@@ -452,25 +504,39 @@ export function GeniePhone({ volume, change }: AudioProps) {
                   radius={62}
                   reducedMotion={reduced}
                   icon={
-                    entry.widget ? (
-                      <div className="gp-widget">
-                        <PhoneWidget name={entry.name} />
-                      </div>
-                    ) : (
+                    !entry.widget && (
                       <div className="iconCover">
                         <PhoneIcon name={entry.name} size="100%" />
                       </div>
                     )
                   }
                 >
-                  <PhoneApp name={entry.name} volume={volume} change={change} />
-                  <button className="gp-home" aria-label="Return to Home Screen" onClick={close}>
-                    <i className="handle" />
-                  </button>
+                  {entry.widget ? (
+                    (morph) => (
+                      <>
+                        <PhoneWidget name={entry.name} frame={morph} />
+                        <button
+                          className="gp-home"
+                          aria-label="Return to Home Screen"
+                          onClick={close}
+                          style={{ opacity: morph.progress }}
+                        >
+                          <i className="handle" />
+                        </button>
+                      </>
+                    )
+                  ) : (
+                    <>
+                      <PhoneApp name={entry.name} volume={volume} change={change} />
+                      <button className="gp-home" aria-label="Return to Home Screen" onClick={close}>
+                        <i className="handle" />
+                      </button>
+                    </>
+                  )}
                 </AppTransition>
               )
             })}
-            <Status pad={false} hidden={false} />
+            <PhoneStatus pad={false} hidden={false} />
           </div>
           <img
             className="iphone17-bezel"

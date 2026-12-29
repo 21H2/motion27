@@ -29,7 +29,17 @@ import { Warp } from './warp.js'
 import { swipeGeometry, swipeOrigin, type AppGesture } from './swipe.js'
 import { useMotionState, springFor } from './spring.js'
 import { appGeometry, appBackdrop, isDockSource, type Rect } from './geometry.js'
-export type LaunchProps = Content & {
+/** Visual bounds of a shared surface, independent of its fixed DOM layout. */
+export type AppMorphFrame = {
+  width: number
+  height: number
+  progress: number
+  layoutWidth: number
+  layoutHeight: number
+}
+export type LaunchProps = Omit<Content, 'children'> & {
+  /** A render function keeps one live surface from the widget to the full app. */
+  children: ReactNode | ((frame: AppMorphFrame) => ReactNode)
   source: RefObject<HTMLElement | null>
   icon?: ReactNode
   /** Fill the moving outline, or preserve the icon aspect inside it. */
@@ -125,6 +135,8 @@ export function AppTransition({
   )
   const p = motion.position
   const live = gesture && p > 0 && p < 1 ? gesture : undefined
+  const morph = typeof children === 'function'
+  const hideSource = morph || !!icon
   const fixed = layout === 'fixed'
   useLayout(() => {
     const host = frame.current,
@@ -257,8 +269,8 @@ export function AppTransition({
     !props.open &&
     a &&
     pose &&
-    icon &&
-    pose.content < 0.02 &&
+    hideSource &&
+    (morph || pose.content < 0.02) &&
     Math.max(
       Math.abs(pose.x - a.x),
       Math.abs(pose.y - a.y),
@@ -269,7 +281,7 @@ export function AppTransition({
   const busy = !landed && (p > 0 || props.open)
   useLayout(() => {
     const el = source.current
-    if (!busy || !el || !icon || !boxes) return
+    if (!busy || !el || !hideSource || !boxes) return
     const old = el.style.opacity
     const inactive = el.inert
     const restoreFocus = el.contains(document.activeElement)
@@ -282,7 +294,7 @@ export function AppTransition({
         el.focus({ preventScroll: true })
       }
     }
-  }, [busy, source, !!icon, !!boxes, props.open])
+  }, [busy, source, hideSource, !!boxes, props.open])
   useLayout(() => {
     const el = home?.current
     if (!el || !busy || !backdrop || !fromDock) return
@@ -333,7 +345,8 @@ export function AppTransition({
         (busy || keepMounted) &&
         pose &&
         (() => {
-          const { corner, content: fade } = pose
+          const { corner } = pose
+          const fade = morph ? 1 : pose.content
           const {
             x,
             y,
@@ -430,7 +443,19 @@ export function AppTransition({
                     opacity: icon ? fade : 1,
                   }}
                 >
-                  {children}
+                  {typeof children === 'function'
+                    ? children({
+                        width: w,
+                        height: h,
+                        layoutWidth: fixed ? b.width : w,
+                        layoutHeight: fixed ? b.height : h,
+                        progress: clamp(
+                          ((w - a.width) / (b.width - a.width || 1) +
+                            (h - a.height) / (b.height - a.height || 1)) /
+                            2,
+                        ),
+                      })
+                    : children}
                 </div>
                 {icon && fade < 1 && (
                   <div

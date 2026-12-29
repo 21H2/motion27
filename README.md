@@ -153,6 +153,12 @@ Bind the pointer handlers to the full viewport so distances stay normalized. For
 
 For the optional depth effect, supply home and wallpaper refs to separate absolutely positioned siblings filling the viewport. Keep the source inside home. The transition temporarily scales each layer from the center. Set backdrop={false} if the host handles blur and depth. The layer refs are optional. When manually scrubbing from an arbitrary position, set returning to true for the close path or false for launch. Ordinary playback selects the path automatically and retraces it on interruption.
 
+### Widget transitions and glass docks (repository version)
+
+For a shared widget transition, pass a function as the child of `AppTransition`. It receives an `AppMorphFrame` with the current visual width and height, the fixed layout width and height, and a 0–1 progress value calculated from the moving edges. The source hides during the transition. Use the same widget renderer in both places. See [Weather and Find My](demo/PhoneWidget.tsx).
+
+`GlassDock` accepts a `wallpaper` ref to a centered, same-origin image with `object-fit: cover`. The dock samples the image on load and resize and caches the refracted backdrop while icons animate. A translucent CSS surface remains available if image readback is blocked. This component targets static wallpapers.
+
 ### Assistant and search
 
 ```tsx

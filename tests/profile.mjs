@@ -1,13 +1,22 @@
 import { chromium } from 'playwright'
 // Profile the built demo. Use compositor draw events to distinguish actual draws from JS callbacks.
 import { serveDist } from './serveDist.mjs'
-const server = await serveDist(5121)
+const phone = process.argv.includes('--phone')
+const server = await serveDist(5121, process.env.PROFILE_DIST)
 let browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 })
-  await page.goto('http://127.0.0.1:5121/?playground=launch')
-  await page.waitForSelector('.play')
-  await page.getByRole('button', { name: 'Compact' }).click()
+  if (phone) {
+    await page.goto('http://127.0.0.1:5121/')
+    await page
+      .locator('.gp-frame .screen')
+      .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.waitForTimeout(1100)
+  } else {
+    await page.goto('http://127.0.0.1:5121/?playground=launch')
+    await page.waitForSelector('.play')
+    await page.getByRole('button', { name: 'Compact' }).click()
+  }
   const cdp = await page.context().newCDPSession(page)
   const ev = []
   cdp.on('Tracing.dataCollected', (p) => ev.push(...p.value))
@@ -16,9 +25,9 @@ try {
       'devtools.timeline,cc,benchmark,blink.user_timing,disabled-by-default-devtools.timeline.frame',
     transferMode: 'ReportEvents',
   })
-  const result = await page.evaluate(async () => {
+  const result = await page.evaluate(async (phone) => {
     const music = document.querySelector('button[aria-label="Open Field notes"]'),
-      screen = document.querySelector('.example-workspace'),
+      screen = document.querySelector(phone ? '.gp-frame .screen' : '.example-workspace'),
       r = screen.getBoundingClientRect()
     let start,
       step = 0,
@@ -43,12 +52,19 @@ try {
     return new Promise((resolve, reject) => {
       function tick(t) {
         if (!step) {
-          if (getComputedStyle(document.querySelector('.m27-layer-fixed')).visibility !== 'hidden')
+          if (
+            phone
+              ? screen.dataset.state !== 'home'
+              : getComputedStyle(document.querySelector('.m27-layer-fixed')).visibility !== 'hidden'
+          )
             return reject(Error('did not return'))
           if (iter === 7) return resolve({ frames, paint })
           finger('down', 0.92)
           finger('up', 0.92)
-          music.click()
+          if (phone) {
+            const name = ['Photos', 'Phone', 'Calendar', 'Safari', 'Camera', 'Messages', 'Photos'][iter]
+            screen.querySelector('[data-app="' + name + '"]').click()
+          } else music.click()
           start = t
           step = 1
           iter++
@@ -69,7 +85,7 @@ try {
           finger('up', 0.865)
           step++
         }
-        const el = document.querySelector('.m27-warp'),
+        const el = screen.querySelector('.m27-warp'),
           key = el?.style.cssText
         if (dt > 0 && dt < 450) {
           frames.push(t - last)
@@ -82,7 +98,7 @@ try {
       }
       requestAnimationFrame(tick)
     })
-  })
+  }, phone)
   const end = new Promise((r) => cdp.once('Tracing.tracingComplete', r))
   await cdp.send('Tracing.end')
   await end
@@ -100,7 +116,23 @@ try {
   const gaps = sequences.flatMap((s) => s.slice(1).map((x, i) => x - s[i])).sort((a, b) => a - b)
   const round = (n) => Number(n.toFixed(2))
   console.log({
+    target: phone ? 'Homepage phone' : 'Playground',
     callbacks: result.frames.length,
+    ...Object.fromEntries(
+      ['Paint', 'RasterTask', 'Layout', 'UpdateLayoutTree', 'FireAnimationFrame'].map((name) => {
+        const times = ev
+          .filter((e) => e.name === name && e.dur && starts.some((t) => e.ts >= t && e.ts < t + 490000))
+          .map((e) => e.dur / 1000)
+        return [
+          name,
+          {
+            count: times.length,
+            totalMs: round(times.reduce((a, b) => a + b, 0)),
+            maxMs: round(Math.max(...times)),
+          },
+        ]
+      }),
+    ),
     changedPoses: result.paint,
     firstDrawMs: sequences.map((s) => round(s[0])),
     intervals: gaps.length,

@@ -423,7 +423,10 @@ function solveGesture(
   // A high-energy throw compresses the icon. The impulse peaks after
   // the width spring takes up the initial gap, then decays with its speed.
   const age = (ms * stiffness) / 1000
-  const compression = 0.53 * energy ** 2 * (1 - caught) * ((age / 4.4) * Math.exp(1 - age / 4.4)) ** 4
+  // A large shared surface cannot contract like a small springboard icon.
+  const compact = 1 - range(source.width / dest.width, 0.22, 0.4)
+  const compression =
+    compact * 0.53 * energy ** 2 * (1 - caught) * ((age / 4.4) * Math.exp(1 - age / 4.4)) ** 4
   const width = Math.max(source.width * 0.38, far - source.width * compression)
   const height = Math.max(source.height * 0.38, body - source.height * compression)
   // A caught opening has stored stretch. As it contracts the spans

@@ -29,11 +29,13 @@ function mapFor(anchor: number, up: boolean) {
   if (!ctx) return ''
   const map = ctx.createImageData(w, h)
   for (let j = 0; j < h; j++) {
+    // The horizontal displacement is linear within a row.
+    const slope = warpField(1, (j + 0.5) / h, 0, up)[0]
     for (let i = 0; i < w; i++) {
-      const [x, y] = warpField((i + 0.5) / w, (j + 0.5) / h, anchor, up)
+      const x = ((i + 0.5) / w - anchor) * slope
       const k = (j * w + i) * 4
       map.data[k] = 127.5 + x * 127
-      map.data[k + 1] = 128 + y * 127
+      map.data[k + 1] = 128
       map.data[k + 3] = 255
     }
   }
@@ -119,8 +121,7 @@ export function Warp({
 }: WarpProps) {
   const id = 'bend' + useId().replace(/[^a-z0-9]/gi, '')
   const up = lean > 0
-  const maps = useMemo(() => [mapFor(anchor, false), mapFor(anchor, true)], [anchor])
-  const map = maps[Number(up)]
+  const map = useMemo(() => mapFor(anchor, up), [anchor, up])
   const layoutWidth = layout?.width ?? w
   const layoutHeight = layout?.height ?? h
   const sx = w / layoutWidth,

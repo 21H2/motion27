@@ -26,7 +26,9 @@ try {
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('500 26px \"Inter Variable\"')))
   const screen = page.locator('.gp-frame .screen')
-  const icons = screen.locator('.home .gp-page:not([hidden]) .app-icon img, .home .dock .app-icon img')
+  const icons = screen.locator(
+    '.home .gp-page[aria-hidden="false"] .app-icon img, .home .dock .app-icon img',
+  )
   assert.equal(await icons.count(), 20)
   const images = await icons.evaluateAll(async (nodes) =>
     Promise.all(
@@ -48,6 +50,18 @@ try {
   let x = bounds.x + bounds.width / 2
   let bottom = bounds.y + bounds.height * 0.96
   const warp = screen.locator('.m27-warp')
+  const dock = screen.locator('.dock')
+  const dockBox = await dock.boundingBox()
+  const unit = bounds.width / 390
+  assert.ok(Math.abs((dockBox.x - bounds.x) / unit - 12) < 1)
+  assert.ok(Math.abs(dockBox.height / unit - 106) < 1)
+  assert.ok(Math.abs((bounds.y + bounds.height - dockBox.y - dockBox.height) / unit - 13) < 1)
+  assert.ok(Math.abs((await button('Open Phone').boundingBox()).width / unit - 63) < 1)
+  await page.waitForFunction(() => {
+    const lens = document.querySelector('.gp-frame .dock canvas')
+    return lens.width > 320 && lens.getContext('2d').getImageData(50, 50, 1, 1).data[3] === 255
+  })
+  assert.equal(await screen.locator('.m27g-pages').count(), 0)
   // Catch an opening from a separate press, before it has filled the screen.
   await button('0.25×').click()
   await button('Try Genie').click()
@@ -105,6 +119,43 @@ try {
       .evaluateAll((nodes) => nodes.every((el) => !el.inert && el.style.opacity === '')),
     true,
   )
+  // Widget returns keep the same live landmarks and never swap to an icon.
+  for (const [name, selector] of [
+    ['Weather', '.gw-sky strong'],
+    ['Find My', '.gw-marker'],
+  ]) {
+    await button('Open ' + name + ' widget').click()
+    await waitPhone('open')
+    const landmark = await warp.locator(selector).first().elementHandle()
+    await page.mouse.move(x, bottom)
+    await page.mouse.down()
+    await page.mouse.move(x, bottom - bounds.height * 0.32, { steps: 5 })
+    await waitPhone('held')
+    assert.ok(await landmark.evaluate((el) => el.isConnected))
+    assert.equal(await warp.locator('.m27-icon').count(), 0)
+    assert.ok((await warp.boundingBox()).width < bounds.width)
+    await page.mouse.up()
+    await waitPhone('closing')
+    assert.equal(await warp.locator('.m27-icon').count(), 0)
+    await waitPhone('home')
+  }
+  // Horizontal paging temporarily replaces Search in the same capsule.
+  await page.mouse.move(x + bounds.width * 0.31, middle)
+  await page.mouse.down()
+  await page.mouse.move(x - bounds.width * 0.31, middle, { steps: 9 })
+  await page.mouse.up()
+  await slider('Home Screen page').waitFor()
+  assert.equal(await screen.locator('.gp-search').count(), 0)
+  assert.equal(await screen.locator('.gp-pages').getAttribute('data-page'), '1')
+  await button('Search apps').click()
+  const search = screen.getByRole('textbox', { name: 'Search apps' })
+  await search.fill('Weather')
+  await search.press('Enter')
+  await waitPhone('open')
+  assert.equal(await screen.getAttribute('aria-label'), 'Weather')
+  await page.keyboard.press('Escape')
+  await waitPhone('home')
+  assert.equal(await screen.locator('.gp-pages').getAttribute('data-page'), '0')
   await button('Open Weather widget').focus()
   await page.keyboard.press('Enter')
   await waitPhone('open')

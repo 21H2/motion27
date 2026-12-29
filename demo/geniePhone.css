@@ -41,8 +41,7 @@
   cursor: default;
   letter-spacing: normal;
   color: white;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', sans-serif;
 }
 .gp-frame .gp-glass,
 .gp-frame .gp-glass.m27g-scene {
@@ -104,91 +103,16 @@
 .gp-frame .gp-widget {
   width: 166px;
   height: 166px;
-  padding: 0;
-  overflow: hidden;
-  color: white;
-}
-.gp-frame .gp-widget .widget {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  box-shadow: none;
-}
-.gp-frame .gp-widget .calendar {
-  background: #ffffffd9;
-}
-.gp-frame .gp-widget .weather {
-  background:
-    radial-gradient(ellipse at 8% 92%, #d7e8ff66, transparent 46%),
-    linear-gradient(168deg, #1a6fd4f2, #4ea0e8ea 58%, #8ebce8e0);
-  padding: 14px 14px 12px;
-  align-items: flex-start;
-  text-align: left;
-}
-.gp-frame .gp-widget .weather b {
-  font-size: 13px;
-  font-weight: 560;
-}
-.gp-frame .gp-widget .weather strong {
-  font-size: 42px;
-  font-weight: 300;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  margin: 2px 0 8px;
-}
-.gp-frame .gp-findmy {
   position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
   overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 3px 12px #14132720;
+}
+.gp-frame .screen[data-light-status='true'] .status {
   color: white;
-  text-shadow: 0 1px 2px #0006;
-  background: #d7e4cf;
 }
-.gp-frame .gp-findmy-map {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(#0000 58%, #1c2418cc),
-    repeating-linear-gradient(90deg, transparent 0 28px, #ffffff28 28px 29px),
-    repeating-linear-gradient(18deg, transparent 0 34px, #ffffff22 34px 35px),
-    linear-gradient(118deg, transparent 42%, #f4f1e8 43% 48%, transparent 49%),
-    linear-gradient(28deg, transparent 62%, #efe6c8 63% 67%, transparent 68%),
-    linear-gradient(#c9dcb8, #b7cfa4 46%, #a9c496);
-}
-.gp-frame .gp-findmy-pin {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #f4f4f6;
-  box-shadow: 0 0 0 3px white, 0 4px 10px #0003;
-  display: grid;
-  place-items: center;
-}
-.gp-frame .gp-findmy b,
-.gp-frame .gp-findmy strong,
-.gp-frame .gp-findmy small {
-  position: absolute;
-  left: 12px;
-  display: block;
-}
-.gp-frame .gp-findmy b {
-  bottom: 42px;
-  font-size: 11px;
-  font-weight: 560;
-}
-.gp-frame .gp-findmy strong {
-  bottom: 24px;
-  font-size: 13px;
-  font-weight: 640;
-}
-.gp-frame .gp-findmy small {
-  bottom: 10px;
-  font-size: 11px;
+.gp-frame .screen[data-light-status='true'] .status svg.status-indicators {
+  filter: none;
 }
 .gp-frame .apps {
   top: 286px;
@@ -208,63 +132,142 @@
 .gp-frame .dock {
   display: flex;
   position: absolute;
-  bottom: 18px;
-  left: 16px;
-  right: 16px;
-  height: 96px;
+  /* 390 × 845 recording: x 12–378, y 726–832, 63 pt icons. */
+  bottom: 13.4px;
+  left: 12px;
+  right: 12px;
+  height: 109.3px;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 18px;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
+  padding: 0 23px;
 }
-.gp-frame .dock button {
-  width: 60px;
-  height: 60px;
+.gp-frame .dock button,
+.gp-dock-tile {
+  position: relative;
+  width: 65px;
+  height: 65px;
+  border-radius: 23.5%;
 }
-.gp-frame .dock button .app-icon {
-  width: 60px !important;
+.gp-frame .home .dock .gp-ios-icon {
+  box-shadow: 0 1px 3px #1813270d;
 }
-.gp-search {
+.gp-frame .dock .gp-badge {
+  position: absolute;
+  right: -11px;
+  top: -11px;
+  border-radius: 17px;
+  font-size: 16px;
+  letter-spacing: -0.035em;
+  line-height: 26px;
+  font-weight: 500;
+  color: white;
+  background: #ff393f;
+  text-shadow: none;
+  padding: 0 7px;
+}
+.gp-frame .gp-indicator {
   position: absolute;
   left: 50%;
-  bottom: 146px;
-  translate: -50%;
+  bottom: 142px;
+  translate: -50% 0;
+  border-radius: 28px;
   height: 30px;
-  padding: 0 13px;
+  width: 81px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  color: white;
+  background: #69697445;
+  box-shadow:
+    inset 0 1px 1px #fff8,
+    inset 0 -1px 1px #ffffff36,
+    0 1px 7px #17162d1a;
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  transition: width 0.34s cubic-bezier(0.2, 1.3, 0.32, 1);
+}
+.gp-frame .gp-indicator[data-paging='true'] {
+  width: 55px;
+}
+.gp-frame .screen .gp-search,
+.gp-frame .gp-indicator .m27g-pages {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
+  color: white;
   font-size: 13px;
   font-weight: 560;
-  color: white;
-  pointer-events: none;
-  background: #ffffff2e;
-}
-.gp-pager {
-  position: absolute;
-  left: 50%;
-  bottom: 122px;
-  translate: -50%;
-  z-index: 2;
-}
-.gp-pager .m27g-pages {
-  height: 16px;
-  padding: 0 8px;
-  gap: 6px;
-  background: transparent;
+  letter-spacing: -0.025em;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
   box-shadow: none;
+  min-width: 0;
+  backdrop-filter: none;
+  text-shadow: 0 1px 3px #0004;
+  animation: gp-reveal 0.22s ease-out;
 }
-.gp-pager .m27g-pages i {
-  width: 7px;
-  height: 7px;
-  background: #fff;
-  opacity: 0.42;
+.gp-frame .gp-indicator .m27g-pages {
+  gap: 7px;
 }
-.gp-pager .m27g-pages i[data-current='true'] {
-  opacity: 1;
+.gp-frame .gp-search::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.gp-frame .screen .gp-search-dismiss {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #17172142;
+  backdrop-filter: blur(16px);
+  z-index: 1;
+}
+.gp-frame .gp-spotlight {
+  top: 72px;
+  background: #191b2980;
+  border: 1px solid #fff3;
+  color: white;
+  --m27-input: #ffffff25;
+  border-radius: 31px;
+  backdrop-filter: blur(18px);
+}
+.gp-spotlight .m27-search-reveal-form {
+  border-radius: 24px;
+  padding: 0 14px;
+}
+.gp-frame .gp-spotlight .m27-search-reveal-form input:focus-visible {
+  outline: none;
+}
+.gp-spotlight .m27-search-reveal-form:focus-within {
+  box-shadow: inset 0 0 0 1px #ffffff70;
+}
+.gp-spotlight .m27-search-reveal-form input::placeholder {
+  color: #fffb;
+}
+.gp-spotlight .m27-search-reveal-results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 21px 5px;
+  padding: 23px 0 9px;
+}
+.gp-spotlight .m27-search-reveal-results > span {
+  grid-column: 1/-1;
+  text-align: center;
+}
+.gp-frame .gp-spotlight .m27-search-reveal-results button {
+  font-size: 11px;
+  white-space: nowrap;
+}
+@keyframes gp-reveal {
+  from {
+    opacity: 0;
+    scale: 0.76;
+  }
 }
 .gp-folder-face {
   width: 60px;
@@ -332,15 +335,6 @@
 }
 .gp-frame .m-listen .m27-volume button {
   flex-direction: row;
-}
-.gp-frame .appPage.forecast {
-  background: linear-gradient(175deg, #2971b7, #7eb7eb 63%, #578dc3);
-}
-.gp-frame .appPage.forecast section {
-  background: #173d703b;
-}
-.gp-frame .m27-icon > .widget {
-  border-radius: 0;
 }
 .gp-frame .screen[data-state='home'] {
   touch-action: pan-y;
@@ -480,9 +474,6 @@
   outline: 3px solid white;
   outline-offset: -3px;
 }
-.gp-frame .home .weather {
-  color: white;
-}
 .gp-frame .home .app-icon {
   box-shadow:
     0 1px 1px #00000014,
@@ -513,4 +504,28 @@
 .gp-page {
   position: absolute;
   inset: 0;
+}
+
+.gp-pages {
+  transition: transform 0.44s cubic-bezier(0.2, 0.92, 0.25, 1.035);
+  touch-action: pan-y;
+}
+.gp-page:nth-child(2) {
+  transform: translateX(100%);
+}
+.gp-pages[data-page='1'] {
+  transform: translateX(-100%);
+}
+.gp-pages[data-reduced='true'],
+.gp-frame .screen:not([data-state='home']) .gp-pages {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-frame .gp-indicator {
+    transition: none;
+  }
+  .gp-frame .screen .gp-search,
+  .gp-frame .gp-indicator .m27g-pages {
+    animation: none;
+  }
 }
