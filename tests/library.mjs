@@ -170,6 +170,7 @@ try {
   const small = await hold(2),
     larger = await hold(16)
   assert.ok(small < bounds.width && larger < small)
+  await hold(2)
   await page.mouse.up()
   await untilRest(1)
   await page.mouse.move(x, bottom)

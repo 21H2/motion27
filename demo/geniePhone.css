@@ -18,7 +18,8 @@
   transform-origin: top left;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 28px 40px #14142038);
+  border-radius: 80px;
+  box-shadow: 0 28px 40px #14142038;
 }
 .gp-frame .iphone17-bezel {
   position: absolute;
@@ -70,6 +71,7 @@
   position: absolute;
   inset: 0;
   will-change: filter;
+  isolation: isolate;
 }
 .gp-frame .home {
   color: white;
@@ -478,10 +480,6 @@
   outline: 3px solid white;
   outline-offset: -3px;
 }
-.gp-try[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: default;
-}
 .gp-frame .home .weather {
   color: white;
 }
@@ -489,6 +487,10 @@
   box-shadow:
     0 1px 1px #00000014,
     0 6px 14px #1a140c22;
+}
+.gp-frame .screen button[data-app]:active .gp-ios-icon {
+  /* The transition measures this box during pointerdown. Keep it at rest. */
+  scale: none;
 }
 .gp-frame .gp-ios-icon > img {
   position: absolute;

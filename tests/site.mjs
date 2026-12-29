@@ -68,19 +68,43 @@ try {
   assert.deepEqual(await warp.evaluate((el) => [el.offsetWidth, el.offsetHeight]), [402, 874])
   await page.mouse.up()
   await waitPhone('home')
-  await button('1×').click()
-  // A small, slow nudge should release back to the app.
+  // A slow, short drag from the middle of the app should minimize it.
   await button('Open Calendar').click()
   await waitPhone('open')
-  await page.mouse.move(x, bottom)
+  const middle = bounds.y + bounds.height / 2
+  await page.mouse.move(x, middle)
   await page.mouse.down()
-  await page.mouse.move(x, bottom - 8)
+  await page.mouse.move(x, middle - 6)
   await waitPhone('held')
   await page.waitForTimeout(250)
   await page.mouse.up()
+  await waitPhone('closing')
+  assert.equal(await screen.locator('.home').evaluate((el) => el.inert), false)
+  await button('Open Safari').click()
+  await waitPhone('opening')
+  assert.equal(await screen.getAttribute('aria-label'), 'Safari')
+  assert.equal(await warp.count(), 2)
+  // The outgoing layer cannot hold the next swipe or keep its blur alive.
+  await page.mouse.move(x, bottom)
+  await page.mouse.down()
+  await page.mouse.move(x, bottom - 10)
+  await waitPhone('held')
+  await page.mouse.up()
+  await waitPhone('closing')
+  await button('Open Safari').click()
+  await waitPhone('opening')
+  await button('1×').click()
   await waitPhone('open')
   await button('Return to Home Screen').click()
   await waitPhone('home')
+  assert.equal(await screen.locator('.gp-scene').evaluate((el) => getComputedStyle(el).filter), 'none')
+  assert.equal(await screen.locator('.m27-layer, .m27-backdrop').count(), 0)
+  assert.equal(
+    await screen
+      .locator('[data-app] .app-icon')
+      .evaluateAll((nodes) => nodes.every((el) => !el.inert && el.style.opacity === '')),
+    true,
+  )
   await button('Open Weather widget').focus()
   await page.keyboard.press('Enter')
   await waitPhone('open')
@@ -112,8 +136,8 @@ try {
   const hx = handle.x + handle.width / 2,
     hy = handle.y + handle.height / 2
   await touch('touchStart', hx, hy)
-  await touch('touchMove', hx, hy - 28)
-  await touch('touchMove', hx + 10, hy - 96)
+  await touch('touchMove', hx, hy - 7)
+  await page.waitForTimeout(220)
   await waitPhone('held')
   await touch('touchEnd')
   await waitPhone('home')

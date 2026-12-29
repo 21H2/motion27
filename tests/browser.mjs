@@ -77,6 +77,7 @@ try {
   await page.waitForTimeout(360)
   const held = await warp.boundingBox()
   assert.ok(held.width < r.width && held.x + held.width / 2 > r.x + r.width * 0.55)
+  await point(0.5, 0.99)
   await page.mouse.up()
   await end()
   await page.locator('.speed select').selectOption('0.25')

@@ -87,5 +87,5 @@ export function usePlayer(
     raf = requestAnimationFrame(run)
     return () => cancelAnimationFrame(raf)
   }, [config, reverse, ms, frame.running, frame.active, reduce, speed])
-  return { ...frame, go, play, seek, scrub, reset }
+  return { ...frame, speed, go, play, seek, scrub, reset }
 }

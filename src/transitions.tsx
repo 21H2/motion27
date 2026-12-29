@@ -55,6 +55,35 @@ export type LaunchProps = Content & {
   keepMounted?: boolean
 }
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect
+// Overlapping windows share one filtered background. Take the strongest
+// blur and dim independently so the old window cannot flash the scene clear
+// or compound the next window's dimming when it unmounts.
+type Exposure = { blur: number; dim: number }
+const sceneFilters = new WeakMap<HTMLElement, { saved: string; active: Set<Exposure> }>()
+function exposeScene(el: HTMLElement, exposure: Exposure) {
+  const scene = sceneFilters.get(el) ?? { saved: el.style.filter, active: new Set<Exposure>() }
+  sceneFilters.set(el, scene)
+  scene.active.add(exposure)
+  const paint = () => {
+    let blur = 0,
+      dim = 0
+    for (const layer of scene.active) {
+      blur = Math.max(blur, layer.blur)
+      dim = Math.max(dim, layer.dim)
+    }
+    el.style.filter = `blur(${blur}px) brightness(${1 - dim})`
+  }
+  paint()
+  return () => {
+    scene.active.delete(exposure)
+    if (scene.active.size) paint()
+    else {
+      el.style.filter = scene.saved
+      sceneFilters.delete(el)
+    }
+  }
+}
+
 export function AppTransition({
   source,
   children,
@@ -208,7 +237,36 @@ export function AppTransition({
     for (const key of Object.keys(bg) as (keyof typeof bg)[])
       bg[key] = mix(initial[key], recovery[key], release)
   }
-  const busy = p > 0 || props.open
+  // The independent span springs can finish well before the main clock.
+  // Stop filtering at the icon, even while its center is still settling.
+  if (!props.open && a && b && pose) {
+    const extent = Math.max(
+      (pose.width - a.width) / Math.max(1, b.width - a.width),
+      (pose.height - a.height) / Math.max(1, b.height - a.height),
+    )
+    const t = range(extent, 0.015, 0.16)
+    const strength = t * t * (3 - 2 * t)
+    bg.blur *= strength
+    bg.dim *= strength
+    bg.homeScale = mix(1, bg.homeScale, strength)
+    bg.wallpaperScale = mix(1, bg.wallpaperScale, strength)
+  }
+  // Hand back to the native-size source rather than leaving a filtered,
+  // downsampled copy of the icon visible for the spring's subpixel tail.
+  const landed =
+    !props.open &&
+    a &&
+    pose &&
+    icon &&
+    pose.content < 0.02 &&
+    Math.max(
+      Math.abs(pose.x - a.x),
+      Math.abs(pose.y - a.y),
+      Math.abs(pose.width - a.width),
+      Math.abs(pose.height - a.height),
+      Math.abs(pose.lean * pose.width),
+    ) < 0.75
+  const busy = !landed && (p > 0 || props.open)
   useLayout(() => {
     const el = source.current
     if (!busy || !el || !icon || !boxes) return
@@ -216,7 +274,7 @@ export function AppTransition({
     const inactive = el.inert
     const restoreFocus = el.contains(document.activeElement)
     el.style.opacity = '0'
-    el.inert = true
+    el.inert = props.open || inactive
     return () => {
       el.style.opacity = old
       el.inert = inactive
@@ -224,7 +282,7 @@ export function AppTransition({
         el.focus({ preventScroll: true })
       }
     }
-  }, [busy, source, !!icon, !!boxes])
+  }, [busy, source, !!icon, !!boxes, props.open])
   useLayout(() => {
     const el = home?.current
     if (!el || !busy || !backdrop || !fromDock) return
@@ -244,16 +302,12 @@ export function AppTransition({
     }
   }, [wallpaper, busy, backdrop, fromDock, bg.wallpaperScale])
   const filter = 'blur(' + bg.blur + 'px)'
-  const filtering = backdrop && busy && (p < 1 || !!destination)
+  const filtering = backdrop && busy && (p < 1 || !!destination) && (bg.blur > 0.05 || bg.dim > 0.001)
   useLayout(() => {
     const el = scene?.current
     if (!el || !filtering) return
-    const saved = el.style.filter
-    el.style.filter = filter
-    return () => {
-      el.style.filter = saved
-    }
-  }, [filtering, filter, scene])
+    return exposeScene(el, { blur: bg.blur, dim: bg.dim })
+  }, [filtering, bg.blur, bg.dim, scene])
   return (
     <div
       ref={frame}
@@ -261,15 +315,15 @@ export function AppTransition({
       aria-hidden={!props.open}
       style={{ visibility: !busy ? 'hidden' : undefined }}
     >
-      {filtering && (
+      {filtering && !scene && (
         <div
           aria-hidden
           className="m27-backdrop"
           style={{
             position: 'absolute',
             inset: 0,
-            backdropFilter: scene ? undefined : filter,
-            WebkitBackdropFilter: scene ? undefined : filter,
+            backdropFilter: filter,
+            WebkitBackdropFilter: filter,
             background: 'rgba(0,0,0,' + bg.dim + ')',
           }}
         />

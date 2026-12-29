@@ -1,5 +1,17 @@
 import { memo, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronRight, Heart, Globe, Play, ArrowUp, Search, Share, Cloud, Sun, User } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Globe,
+  Play,
+  ArrowUp,
+  Search,
+  Share,
+  Cloud,
+  Sun,
+  User,
+} from 'lucide-react'
 import {
   AppTransition,
   GlassPageControl,
@@ -11,6 +23,7 @@ import {
   useAppSwipe,
   useReducedMotion,
 } from '../src'
+import { useAppStack } from './useAppStack'
 import { usePlayer } from './usePlayer'
 import { PhoneIcon } from './ios27Icons'
 import { AppView, Status } from './scenes'
@@ -238,15 +251,20 @@ const HomeIcons = memo(function HomeIcons({
         </GlassSurface>
       </MotionSurface>
       {folder && (
-        <button className="gp-folder-dismiss" aria-label="Close folder" onClick={() => setFolder(false)} />
+        <button
+          className="gp-folder-dismiss"
+          aria-label="Close folder"
+          onClick={() => setFolder(false)}
+        />
       )}
     </>
   )
 })
 
-type App = { name: string; source: { current: HTMLElement }; widget: boolean }
+type App = { key: number; name: string; source: { current: HTMLElement }; widget: boolean }
 export function GeniePhone({ volume, change }: AudioProps) {
   const [app, select] = useState<App>()
+  const serial = useRef(0)
   const [speed, setSpeed] = useState(1)
   const [page, setPage] = useState(0)
   const [folder, setFolder] = useState(false)
@@ -263,11 +281,18 @@ export function GeniePhone({ volume, change }: AudioProps) {
   // Only arm a swipe on those launches or when the app is already opening/open.
   const swipe = useAppSwipe({
     enabled: true,
+    startRegion: 1,
     progress: position,
     releaseSpring: presets.close,
     onProgress: player.seek,
     onRelease: go,
   })
+  const stack = useAppStack(
+    { item: app, position, velocity, gesture: swipe.gesture, open: active },
+    presets.close,
+    speed,
+    reduced,
+  )
   useLayoutEffect(() => {
     const host = frame.current!
     const fit = () =>
@@ -287,13 +312,26 @@ export function GeniePhone({ volume, change }: AudioProps) {
     }
   }, [active, busy])
   function launch(name: string, source: HTMLElement) {
-    if (busy) return
-    swipe.restart()
+    if (active && (app?.source.current === source || !player.running)) return
+    const returning = stack.activate((entry) => entry?.source.current === source)
+    const from = Math.max(0, returning?.position ?? 0)
+    // Reverse the same flight in place. A different source must never
+    // inherit the previous app's displacement or start halfway expanded.
+    if (returning?.gesture) swipe.restart(from, returning.gesture)
+    else swipe.restart()
     previousFocus.current = document.activeElement?.classList.contains('gp-try')
       ? null
       : source.closest('button')
-    select({ name, source: { current: source }, widget: source.classList.contains('widget') || !!source.closest('.gp-widget') })
+    select(
+      returning?.item ?? {
+        key: ++serial.current,
+        name,
+        source: { current: source },
+        widget: source.classList.contains('gp-widget'),
+      },
+    )
     setFolder(false)
+    player.seek(from)
     go(true, 0)
   }
   function close() {
@@ -304,8 +342,10 @@ export function GeniePhone({ volume, change }: AudioProps) {
   function pointerDown(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || e.button !== 0) return
     swipe.dragged.current = false
-    const tile = (e.target as Element).closest<HTMLButtonElement>('.dock [data-app]')
-    if (!busy && tile) {
+    const target = e.target as Element
+    if (target.closest('input, textarea, select, [role="slider"]')) return
+    const tile = target.closest<HTMLButtonElement>('[data-app]')
+    if (!active && tile && (player.running || tile.closest('.dock'))) {
       launch(tile.dataset.app!, tile.firstElementChild as HTMLElement)
       e.currentTarget.setPointerCapture(e.pointerId)
     } else if (!active) return
@@ -313,8 +353,10 @@ export function GeniePhone({ volume, change }: AudioProps) {
   }
   function tryDemo() {
     if (active) return close()
-    const tile = home.current!.querySelector<HTMLElement>('[data-app="Photos"] .app-icon')!
-    launch('Photos', tile)
+    const tile = home.current!.querySelector<HTMLElement>(
+      '.gp-page:not([hidden]) [data-app="Photos"] .app-icon, .dock [data-app="Safari"] .app-icon',
+    )!
+    launch(tile.closest<HTMLButtonElement>('[data-app]')!.dataset.app!, tile)
   }
   const phase =
     swipe.gesture?.phase === 'held'
@@ -366,7 +408,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
                 return
               }
               const tile = (e.target as Element).closest<HTMLButtonElement>('[data-app]')
-              if (tile && !busy) launch(tile.dataset.app!, tile.firstElementChild as HTMLElement)
+              if (tile) launch(tile.dataset.app!, tile.firstElementChild as HTMLElement)
             }}
           >
             <GlassScene
@@ -376,12 +418,12 @@ export function GeniePhone({ volume, change }: AudioProps) {
               specular={false}
               reducedMotion={reduced}
             >
-              <picture>
-                <source srcSet={wallpaperAvif} type="image/avif" />
-                <img className="wallpaper" src={wallpaper} alt="" draggable={false} decoding="async" />
-              </picture>
               <div className="gp-scene" ref={scene}>
-                <div className="home" ref={home} inert={busy}>
+                <picture>
+                  <source srcSet={wallpaperAvif} type="image/avif" />
+                  <img className="wallpaper" src={wallpaper} alt="" draggable={false} decoding="async" />
+                </picture>
+                <div className="home" ref={home} inert={phase === 'open' || phase === 'held'}>
                   <HomeIcons
                     page={page}
                     setPage={setPage}
@@ -391,36 +433,44 @@ export function GeniePhone({ volume, change }: AudioProps) {
                   />
                 </div>
               </div>
-              {app && busy && (
+            </GlassScene>
+            {stack.flights.map((flight) => {
+              const entry = flight.item
+              const front = entry === app
+              if (!entry || (front && !busy)) return null
+              return (
                 <AppTransition
-                  source={app.source}
+                  key={entry.key}
+                  source={entry.source}
                   device="iphone"
                   scene={scene}
-                  home={home}
-                  open={active}
-                  progress={position}
-                  velocity={velocity}
-                  gesture={swipe.gesture}
+                  home={front ? home : undefined}
+                  open={flight.open}
+                  progress={flight.position}
+                  velocity={flight.velocity}
+                  gesture={flight.gesture}
                   radius={62}
                   reducedMotion={reduced}
                   icon={
-                    app.widget ? (
-                      <PhoneWidget name={app.name} />
+                    entry.widget ? (
+                      <div className="gp-widget">
+                        <PhoneWidget name={entry.name} />
+                      </div>
                     ) : (
                       <div className="iconCover">
-                        <PhoneIcon name={app.name} size="100%" />
+                        <PhoneIcon name={entry.name} size="100%" />
                       </div>
                     )
                   }
                 >
-                  <PhoneApp name={app.name} volume={volume} change={change} />
+                  <PhoneApp name={entry.name} volume={volume} change={change} />
                   <button className="gp-home" aria-label="Return to Home Screen" onClick={close}>
                     <i className="handle" />
                   </button>
                 </AppTransition>
-              )}
-              <Status pad={false} hidden={false} />
-            </GlassScene>
+              )
+            })}
+            <Status pad={false} hidden={false} />
           </div>
           <img
             className="iphone17-bezel"
@@ -433,7 +483,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
         </div>
       </div>
       <div className="gp-controls">
-        <button className="gp-try" onClick={tryDemo} aria-disabled={!active && busy}>
+        <button className="gp-try" onClick={tryDemo}>
           {active ? <ArrowUp size={15} /> : <Play size={13} fill="currentColor" />}
           {active ? 'Close app' : 'Try Genie'}
         </button>

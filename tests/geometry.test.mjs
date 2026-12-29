@@ -99,8 +99,8 @@ test('texture displacement curves between edges', () => {
   assert.ok(Math.abs(left(0.25) - left(0.5) / 2) > 0.05)
   assert.match(warpOutline(203, 447, 44, 0.8, -0.23), /^M.+Z$/)
 })
-test('fast returns undershoot and recover, short holds cancel, and an interrupted launch stays continuous', () => {
-  const gentle = swipeSample(0.08, 0.14, 0, 0),
+test('fast returns undershoot and recover, tiny movements cancel, and an interrupted launch stays continuous', () => {
+  const gentle = swipeSample(0.002, 0, 0, 0),
     fast = swipeSample(0.08, 0.14, 0.5, 4)
   assert.equal(releaseSwipe(gentle).open, true)
   assert.equal(releaseSwipe(fast).open, false)
@@ -241,7 +241,7 @@ test('a few pixels lift the edge continuously, distance and flick speed decide r
     assert.ok(box.y + box.height < screen.height)
     width = box.width
     const release = releaseSwipe(hand)
-    assert.equal(release.open, true)
+    assert.equal(release.open, pixels < 6)
     const ret = swipeGeometry(source, screen, hand.progress, true, release.gesture)
     for (const key of ['x', 'y', 'height', 'width', 'lean']) assert.equal(ret[key], box[key])
   }
@@ -250,4 +250,19 @@ test('a few pixels lift the edge continuously, distance and flick speed decide r
   assert.equal(releaseSwipe(swipeSample(0.11, 0, 0, 0)).open, false)
   assert.equal(releaseSwipe(swipeSample(0.11, 0, 0, -1)).open, true)
   assert.equal(releaseSwipe(swipeSample(0.08, 0, 0, 0, 0.6)).open, false)
+})
+
+test('short pulls use displayed CSS pixels across scaled phones and tablets', () => {
+  for (const viewportHeight of [310, 466, 844, 1194]) {
+    const released = (lift, speed = 0, origin = 1) =>
+      releaseSwipe({
+        ...swipeSample(lift / viewportHeight, 0, 0, speed, origin),
+        viewportHeight,
+      }).open
+    assert.equal(released(2, 4), true)
+    assert.equal(released(4, 1), false)
+    assert.equal(released(5, 0, 0.5), false)
+    assert.equal(released(7), false)
+    assert.equal(released(8, -0.5), true)
+  }
 })

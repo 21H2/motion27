@@ -6,6 +6,7 @@ import { DownloadPreview } from './DownloadPreview'
 import { IOSPreview } from './iosPreview'
 import { cover } from './landscape'
 import { AppTransition, useAppSwipe, springFor, type Device, type Preset, type Spring } from '../src'
+import { useAppStack } from './useAppStack'
 import { usePlayer } from './usePlayer'
 const sourceFiles = [
   { title: 'Field notes', type: 'Project', color: '#7651e2', Icon: FileText },
@@ -92,7 +93,9 @@ export function ComponentPreview({
 }: PreviewProps) {
   const { active, position, velocity, seek, go, scrubbing } = player
   const [selectedFile, setSelectedFile] = useState(sourceFiles[0])
-  const source = useRef<HTMLButtonElement | null>(null)
+  const [sources] = useState(() =>
+    sourceFiles.map(() => ({ current: null as HTMLButtonElement | null })),
+  )
   const scene = useRef<HTMLDivElement>(null)
   const src = id === 'launch' || id === 'close'
   const collapse = id === 'close'
@@ -105,6 +108,18 @@ export function ComponentPreview({
     onProgress: (value) => seek(collapse ? 1 - value : value),
     onRelease: (open, v) => go(collapse ? !open : open, collapse ? -v : v),
   })
+  const stack = useAppStack(
+    {
+      item: selectedFile,
+      open: opened,
+      position: p,
+      velocity: collapse ? -velocity : velocity,
+      gesture: scrubbing ? undefined : swipe.gesture,
+    },
+    closeSpring,
+    player.speed,
+    reduced,
+  )
   if (id === 'expand')
     return <DownloadPreview player={player} device={device} edgePull={cornerLag} reduced={reduced} />
   if (!src) return <IOSPreview {...{ id, device, player, phase, reduced }} />
@@ -121,15 +136,18 @@ export function ComponentPreview({
               {sourceFiles.map((file, i) => (
                 <div key={file.title}>
                   <button
-                    ref={i === 0 ? source : undefined}
+                    ref={sources[i]}
                     data-source
                     aria-label={'Open ' + file.title}
                     onClick={(event) => {
                       if (event.detail && swipe.dragged.current) return
-                      source.current = event.currentTarget
+                      const previous = stack.activate((item) => item === file)
+                      const from = previous?.position ?? 0
                       setSelectedFile(file)
-                      swipe.restart(p)
-                      go(!collapse)
+                      if (previous?.gesture) swipe.restart(from, previous.gesture)
+                      else swipe.restart()
+                      seek(collapse ? 1 - from : from)
+                      go(!collapse, 0)
                     }}
                   >
                     <ProjectIcon file={file} />
@@ -139,24 +157,27 @@ export function ComponentPreview({
               ))}
             </div>
           </div>
-          <AppTransition
-            source={source}
-            scene={scene}
-            open={opened}
-            progress={p}
-            device={device}
-            returning={scrubbing ? collapse : undefined}
-            velocity={collapse ? -velocity : velocity}
-            gesture={scrubbing ? undefined : swipe.gesture}
-            cornerLag={cornerLag}
-            radius={24}
-            dock={edge === 'bottom'}
-            reducedMotion={reduced}
-            style={{ background: '#17171d' }}
-            icon={<ProjectIcon file={selectedFile} />}
-          >
-            <Project close={() => go(collapse)} file={selectedFile} />
-          </AppTransition>
+          {stack.flights.map((flight) => (
+            <AppTransition
+              key={flight.item.title}
+              source={sources[sourceFiles.indexOf(flight.item)]}
+              scene={scene}
+              open={flight.open}
+              progress={flight.position}
+              device={device}
+              returning={scrubbing && flight.item === selectedFile ? collapse : undefined}
+              velocity={flight.velocity}
+              gesture={flight.gesture}
+              cornerLag={cornerLag}
+              radius={24}
+              dock={edge === 'bottom'}
+              reducedMotion={reduced}
+              style={{ background: '#17171d' }}
+              icon={<ProjectIcon file={flight.item} />}
+            >
+              <Project close={() => go(collapse)} file={flight.item} />
+            </AppTransition>
+          ))}
         </div>
       </div>
     </div>

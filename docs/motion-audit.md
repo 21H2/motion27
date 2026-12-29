@@ -8,6 +8,12 @@ The original Motion 27 device study covers 20 transition families in 36 device c
 
 All numerical spring settings are library choices. The recordings do not expose Apple's spring parameters. No physical device was instrumented. This is a scoped audit of recurring system patterns. App-specific animation, third-party content, hardware variants, and every intermediate OS build remain outside the verified scope.
 
+## Short pulls and overlapping launches
+
+The current gesture uses the displayed viewport height. A slow lift of 1.1% of that height, limited to 4–6 CSS pixels, dismisses a fully open app. The threshold falls by up to one pixel during launch. Velocity is projected over 125 ms with a three-pixel minimum lift. These are interaction choices. The homepage accepts a gesture across the app and leaves sliders in control of their own input.
+
+Each returning surface keeps its source, velocity and gesture. Another icon can launch immediately. Overlapping surfaces share the strongest blur and dim values, and the transition restores the source icon once its remaining displacement is below a CSS pixel.
+
 ## Short pulls in 0.6.1
 
 The 1.5 CSS pixel start, 10.5% release distance and 125 ms velocity projection are interaction tuning choices. The recordings establish the shape of interrupted launches, but do not show the underlying touch coordinates. The short pull adds a curved edge that grows with travel and relaxes into the existing long-pull deformation. Browser tests exercise a small lift, a slow return, a held dismissal and a short flick. Hardware touch latency remains unverified.

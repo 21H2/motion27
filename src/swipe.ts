@@ -15,6 +15,8 @@ import { appGeometry, type Rect } from './geometry.js'
 
 /** Distances in viewport fractions. Speeds are fractions per second. */
 export type AppGesture = {
+  /** Displayed height in CSS pixels, including any host scaling. */
+  viewportHeight?: number
   reopen?: number
   releaseSpring?: Spring
   /** The pose being caught if a cancellation or reopening is still in flight. */
@@ -48,14 +50,16 @@ export function swipeSample(
 }
 
 export function releaseSwipe(s: AppGesture, cancel = false) {
-  // Short, fast flicks can clear the threshold. Reversing towards the
-  // bottom cancels a pull even if it previously travelled much farther.
+  // The motion model works in screen fractions, but the user's finger
+  // moves in CSS pixels. Keep the commit distance small even on a tablet.
+  const height = s.viewportHeight ?? 850
   const interrupted = 1 - range(s.origin, 0.76, 0.99)
-  // Project a short continuation of the stroke. A deliberate pull of
-  // roughly a tenth of the surface closes even at rest. Keep a small
-  // distance floor so a fast pointer wobble cannot dismiss the panel.
-  const projected = s.pull + clamp(s.vy * 0.125, -0.36, 0.25)
-  const close = !cancel && s.pull >= 0.009 && projected >= 0.105 - 0.035 * interrupted
+  const threshold = clamp(height * 0.011, 4, 6) - interrupted
+  const lift = s.pull * height
+  // A flick can cover the last few pixels. A downward reversal can still
+  // cancel, and tiny pointer jitter never commits regardless of velocity.
+  const projected = lift + clamp(s.vy * 0.125, -0.36, 0.25) * height
+  const close = !cancel && lift >= 3 && projected >= threshold
   const phase = close ? 'closing' : 'cancelled'
   const velocity = close
     ? -clamp(1.8 + s.vy * 1.18 + s.pull * 2.1, 0, Math.min(6.2, s.progress * 11.4))
@@ -64,6 +68,8 @@ export function releaseSwipe(s: AppGesture, cancel = false) {
 }
 
 type SwipeOptions = {
+  /** Fraction of the viewport, measured upward from the bottom, that can start a swipe. */
+  startRegion?: number
   enabled: boolean
   progress: number
   onProgress: (p: number) => void
@@ -85,6 +91,7 @@ type Touch = {
 
 export function useAppSwipe<T extends HTMLElement = HTMLDivElement>({
   enabled,
+  startRegion = 1 / 3,
   progress,
   onProgress,
   onRelease,
@@ -103,7 +110,7 @@ export function useAppSwipe<T extends HTMLElement = HTMLDivElement>({
     dragged.current = false
     if (!enabled) return
     const { top, width: w, height: h } = e.currentTarget.getBoundingClientRect()
-    if (!h || !w || (e.clientY - top) / h < 0.76) return
+    if (!h || !w || (e.clientY - top) / h < 1 - clamp(startRegion)) return
     pointer.current = {
       origin: clamp(progress),
       id: e.pointerId,
@@ -117,15 +124,17 @@ export function useAppSwipe<T extends HTMLElement = HTMLDivElement>({
       sample: swipeSample(0, 0, 0, 0),
     }
   }
-  function onPointerMove(e: PointerEvent<T>) {
+  function onPointerMove(e: PointerEvent<T>, ending = false) {
     const d = pointer.current
     if (!d || e.pointerId !== d.id) return
     const first = !dragged.current
     if (first) {
       const lift = d.y - e.clientY
-      if (lift < 1.5 || lift < Math.abs(d.x - e.clientX) * 0.45 || progress <= 0) return
+      if (lift < 1.5 || lift < Math.abs(d.x - e.clientX) * 0.45) return
+      // A dock press and flick can finish before the first launch frame.
+      if (progress <= 0 && !ending) return
       d.origin = clamp(progress)
-      e.currentTarget.setPointerCapture(e.pointerId)
+      if (!ending) e.currentTarget.setPointerCapture(e.pointerId)
       dragged.current = true
     }
     const dt = Math.max(8, e.timeStamp - d.time) / 1000
@@ -140,6 +149,7 @@ export function useAppSwipe<T extends HTMLElement = HTMLDivElement>({
       mix(d.sample.vy, (d.lastY - e.clientY) / d.h / dt, weight),
       d.origin,
     )
+    d.sample.viewportHeight = d.h
     if (previous) d.sample.previous = previous
     d.lastX = e.clientX
     d.lastY = e.clientY
@@ -172,6 +182,8 @@ export function useAppSwipe<T extends HTMLElement = HTMLDivElement>({
   function finish(e: PointerEvent<T>, cancel = false) {
     const d = pointer.current
     if (!d || e.pointerId !== d.id) return
+    // Some touch devices report a short swipe as just down and up.
+    if (!cancel && !dragged.current) onPointerMove(e, true)
     pointer.current = null
     cancelAnimationFrame(decay.current)
     if (!dragged.current) return
@@ -190,13 +202,18 @@ export function useAppSwipe<T extends HTMLElement = HTMLDivElement>({
         mix(d.sample.vy, dy / dt, weight),
         d.origin,
       )
-      d.sample = { ...final, previous: d.sample.previous }
+      d.sample = { ...final, viewportHeight: d.h, previous: d.sample.previous }
       flushSync(() => {
         update(d.sample)
         onProgress(final.progress)
       })
     } else if (elapsed > 140) {
       d.sample = { ...d.sample, vx: 0, vy: 0 }
+    }
+    if (!d.origin) {
+      update(undefined)
+      onRelease(cancel || d.sample.pull * d.h < 3, 0)
+      return
     }
     const result = releaseSwipe(d.sample, cancel)
     update({ ...result.gesture, releaseSpring })
@@ -205,10 +222,10 @@ export function useAppSwipe<T extends HTMLElement = HTMLDivElement>({
   function cancel(e: PointerEvent<T>) {
     finish(e, true)
   }
-  function restart(from = 0) {
+  function restart(from = 0, prior = gesture) {
     pointer.current = null
     cancelAnimationFrame(decay.current)
-    update((s) => (s && from > 0.001 && from < 1 ? { ...s, reopen: from } : undefined))
+    update(prior && from > 0.001 && from < 1 ? { ...prior, reopen: from } : undefined)
   }
   return {
     gesture,
@@ -320,7 +337,7 @@ function solveGesture(
   )
   const heldY = cy - originHeight * 0.035 * catchWeight
   const held = { ...origin, x: cx - w / 2, y: heldY - h / 2, width: w, height: h, lean: handLean }
-  if (s.phase === 'held') return held
+  if (s.phase === 'held' || p === s.progress) return held
   if (s.phase === 'cancelled') {
     const q = clamp((p - s.progress) / (1 - s.progress || 1), -0.12, 1)
     const full = appGeometry(source, dest, 1, true, dock)
@@ -432,7 +449,7 @@ function solveGesture(
 
 // Standalone controller for consumers without the playground's timeline.
 export function useAppLauncher<T extends HTMLElement = HTMLDivElement>(
-  options: MotionOptions & { initialOpen?: boolean } = {},
+  options: MotionOptions & { initialOpen?: boolean; startRegion?: number } = {},
 ) {
   const [open, setOpen] = useState(!!options.initialOpen)
   const [held, seek] = useState<number>()
@@ -445,6 +462,7 @@ export function useAppLauncher<T extends HTMLElement = HTMLDivElement>(
   )
   const swipe = useAppSwipe<T>({
     enabled: open,
+    startRegion: options.startRegion,
     progress: state.position,
     releaseSpring: {
       response: options.response ?? presets.close.response,
