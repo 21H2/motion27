@@ -463,7 +463,7 @@ export function PhoneControls({ children, volume, change, reduced, launch }: Pro
                 </>
               )}
             </div>
-            <nav className="cc-rail" aria-label="Control groups">
+            <div role="group" className="cc-rail" aria-label="Control groups">
               {groups.map(([name, Icon], i) => (
                 <button
                   key={name}
@@ -477,7 +477,7 @@ export function PhoneControls({ children, volume, change, reduced, launch }: Pro
                   <Icon size={18} fill={i === 2 ? 'none' : 'currentColor'} />
                 </button>
               ))}
-            </nav>
+            </div>
             {detail && (
               <div className="cc-detail" onClick={() => showDetail('')}>
                 <div className="cc-tile" onClick={(e) => e.stopPropagation()}>

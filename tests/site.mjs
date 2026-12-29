@@ -222,6 +222,11 @@ try {
   const touch = (type, x, y) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
   await screen.scrollIntoViewIfNeeded()
+  await button('Open Control Center').click()
+  await button('Connectivity').click()
+  assert.ok(await button('Satellite').isVisible())
+  await page.keyboard.press('Escape')
+  await panel.waitFor({ state: 'hidden' })
   const gestureScroll = await page.evaluate(() => scrollY)
   const tile = await button('Open Phone').boundingBox()
   assert.ok(tile.y + tile.height < 844)
