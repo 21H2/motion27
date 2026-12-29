@@ -13,8 +13,9 @@ import {
   GlassDock,
   SearchReveal,
   GlassScene,
-  GlassSurface,
-  MotionSurface,
+  useTransitionProgress,
+  clamp,
+  range,
   presets,
   settleTime,
   useAppSwipe,
@@ -26,7 +27,8 @@ import { useAppStack } from './useAppStack'
 import { usePlayer } from './usePlayer'
 import { PhoneIcon } from './ios27Icons'
 import { AppView, Status } from './scenes'
-import { Listening } from './listening'
+import { Listening, PhoneAudio } from './listening'
+import { PhoneControls } from './PhoneControls'
 import valley from './media/valley.jpg'
 import dusk from './media/dusk.jpg'
 import dawn from './media/dawn.jpg'
@@ -57,7 +59,8 @@ const grid = [
   'Files',
 ]
 const dock = ['Phone', 'Safari', 'Messages', 'Music']
-const folderApps = ['Calculator', 'Voice Memos', 'Books', 'Podcasts']
+const folderApps = ['Calculator', 'Voice Memos', 'Home', 'Translate']
+const secondPage = ['Books', 'Podcasts']
 const photos = [valley, dusk, ridge, dawn]
 const duration = settleTime(presets.launch)
 const PhoneStatus = memo(Status)
@@ -86,7 +89,7 @@ function PhotoRoll() {
           </button>
         ))}
       </div>
-      <div className="gp-photo-actions">
+      <div className="gp-photo-actions gp-lens">
         <button
           aria-label="Previous photo"
           onClick={() => select((index + photos.length - 1) % photos.length)}
@@ -120,7 +123,7 @@ const PhoneApp = memo(function PhoneApp({ name, volume, change }: { name: string
           <br />
           for the web.
         </strong>
-        <span>
+        <span className="gp-lens">
           <Globe size={18} />
           Motion 27
           <Share size={18} />
@@ -170,82 +173,132 @@ const HomeIcons = memo(function HomeIcons({
   setFolder: (open: boolean) => void
   reduced: boolean
 }) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const first = useRef<HTMLDivElement>(null)
+  const anchor = useRef({ x: 0, y: 0, scale: 1 })
+  const progress = useTransitionProgress('folder', { open: folder, reducedMotion: reduced })
+  const amount = clamp(progress)
+  const visible = folder || amount > 0
+  function expand() {
+    const button = trigger.current!
+    const base = button.closest<HTMLElement>('.home')!
+    const box = base.getBoundingClientRect()
+    const source = button.firstElementChild!.getBoundingClientRect()
+    const units = base.offsetWidth / box.width
+    anchor.current = {
+      x: (source.left + source.width / 2 - box.left - box.width / 2) * units,
+      y: (source.top + source.height / 2 - box.top - box.height / 2) * units,
+      scale: (source.width * units) / 320,
+    }
+    setFolder(true)
+  }
+  useLayoutEffect(() => {
+    if (folder) first.current?.querySelector('button')?.focus({ preventScroll: true })
+    else if (!visible && anchor.current.scale !== 1) trigger.current?.focus({ preventScroll: true })
+  }, [folder, visible])
+  const { x, y, scale } = anchor.current
+  const tail = 1 - progress
   return (
     <>
-      <HomePages page={page} setPage={setPage} reduced={reduced} search={search}>
-        <>
-          <div className="widgets">
-            {['Weather', 'Find My'].map((name) => (
-              <button data-app={name} key={name} aria-label={'Open ' + name + ' widget'}>
-                <div className="gp-widget">
-                  <PhoneWidget name={name} />
-                </div>
-                {name}
+      <div className="gp-folder-background" inert={visible}>
+        <HomePages page={page} setPage={setPage} reduced={reduced} search={search}>
+          <>
+            <div className="widgets">
+              {['Weather', 'Find My'].map((name) => (
+                <button data-app={name} key={name} aria-label={'Open ' + name + ' widget'}>
+                  <div className="gp-widget">
+                    <PhoneWidget name={name} />
+                  </div>
+                  {name}
+                </button>
+              ))}
+            </div>
+            <div className="apps">
+              {grid.map((name) => (
+                <Tile key={name} name={name} />
+              ))}
+            </div>
+          </>
+          <>
+            <div className="apps gp-page-apps">
+              <button
+                className="gp-folder"
+                aria-label="Open Utilities folder"
+                aria-expanded={folder}
+                ref={trigger}
+                onClick={expand}
+                style={{ visibility: visible ? 'hidden' : undefined }}
+              >
+                <span className="gp-folder-face gp-lens">
+                  {folderApps.map((name) => (
+                    <PhoneIcon key={name} name={name} size={12} />
+                  ))}
+                </span>
+                Utilities
               </button>
-            ))}
+              {secondPage.map((name) => (
+                <Tile key={name} name={name} />
+              ))}
+            </div>
+          </>
+        </HomePages>
+        <GlassDock className="dock" wallpaper={wallpaperRef} radius={41}>
+          {dock.map((name) => (
+            <Tile key={name} name={name} />
+          ))}
+        </GlassDock>
+      </div>
+      {visible && (
+        <div className="gp-folder-sheet" role="dialog" aria-label="Utilities" inert={!folder}>
+          <button
+            className="gp-folder-dismiss"
+            aria-label="Close folder"
+            onClick={() => setFolder(false)}
+            style={{
+              backdropFilter: 'blur(' + 16 * amount + 'px)',
+              backgroundColor: 'rgb(12 12 20 / ' + 0.27 * amount + ')',
+            }}
+          />
+          <div
+            className="gp-folder-panel gp-lens"
+            style={{
+              transform:
+                'translate3d(' +
+                x * tail +
+                'px,' +
+                y * tail +
+                'px,0) scale(' +
+                (1 - (1 - scale) * tail) +
+                ')',
+              borderRadius: 50 + 32 * (1 - amount),
+            }}
+          >
+            <strong style={{ opacity: range(amount, 0.32, 0.95) }}>Utilities</strong>
+            <div ref={first} className="gp-folder-grid">
+              {folderApps.map((name) => (
+                <button key={name} data-app={name} aria-label={'Open ' + name}>
+                  <PhoneIcon name={name} size={64} />
+                  <span style={{ opacity: range(amount, 0.55, 0.97) }}>{name}</span>
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="apps">
-            {grid.map((name) => (
-              <Tile key={name} name={name} />
-            ))}
-          </div>
-        </>
-        <>
-          <div className="apps gp-page-apps">
-            <button
-              className="gp-folder"
-              aria-label="Open Utilities folder"
-              aria-expanded={folder}
-              onClick={() => setFolder(true)}
-            >
-              <GlassSurface className="gp-folder-face" radius={16} appearance="light">
-                {folderApps.map((name) => (
-                  <PhoneIcon key={name} name={name} size={24} />
-                ))}
-              </GlassSurface>
-              Utilities
-            </button>
-            {folderApps.map((name) => (
-              <Tile key={name} name={name} />
-            ))}
-          </div>
-        </>
-      </HomePages>
-      <GlassDock className="dock" wallpaper={wallpaperRef} radius={41}>
-        {dock.map((name) => (
-          <Tile key={name} name={name} />
-        ))}
-      </GlassDock>
-      <MotionSurface
-        kind="folder"
-        className="gp-folder-sheet"
-        open={folder}
-        device="iphone"
-        reducedMotion={reduced}
-        aria-hidden={!folder}
-      >
-        <GlassSurface className="gp-folder-panel" radius={36} appearance="light">
-          <strong>Utilities</strong>
-          <div className="gp-folder-grid">
-            {folderApps.map((name) => (
-              <Tile key={name} name={name} />
-            ))}
-          </div>
-        </GlassSurface>
-      </MotionSurface>
-      {folder && (
-        <button
-          className="gp-folder-dismiss"
-          aria-label="Close folder"
-          onClick={() => setFolder(false)}
-        />
+        </div>
       )}
     </>
   )
 })
 
 type App = { key: number; name: string; source: { current: HTMLElement }; widget: boolean }
-export function GeniePhone({ volume, change }: AudioProps) {
+export function GeniePhone(props: AudioProps) {
+  return (
+    <PhoneAudio volume={props.volume}>
+      <PhonePreview {...props} />
+    </PhoneAudio>
+  )
+}
+
+function PhonePreview({ volume, change }: AudioProps) {
   const [app, select] = useState<App>()
   const serial = useRef(0)
   const [speed, setSpeed] = useState(1)
@@ -301,8 +354,8 @@ export function GeniePhone({ volume, change }: AudioProps) {
       previousFocus.current = null
     }
   }, [active, busy])
-  function launch(name: string, source: HTMLElement) {
-    if (active && (app?.source.current === source || !player.running)) return
+  function launch(name: string, source: HTMLElement, shortcut = false) {
+    if (active && (app?.source.current === source || (!shortcut && !player.running))) return
     const returning = stack.activate((entry) => entry?.source.current === source)
     const from = Math.max(0, returning?.position ?? 0)
     // Reverse the same flight in place. A different source must never
@@ -349,15 +402,18 @@ export function GeniePhone({ volume, change }: AudioProps) {
     launch(tile.closest<HTMLButtonElement>('[data-app]')!.dataset.app!, tile)
   }
   const results = searching
-    ? [...grid, ...dock, ...folderApps, 'Weather', 'Find My']
+    ? [...grid, ...dock, ...secondPage, ...folderApps, 'Weather', 'Find My']
         .filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()))
         .slice(0, 8)
     : []
-  function openResult(name: string) {
+  function openResult(name: string, shortcut = false) {
     setSearching(false)
-    if (!dock.includes(name)) setPage(folderApps.includes(name) ? 1 : 0)
+    if (!dock.includes(name)) setPage(folderApps.includes(name) || secondPage.includes(name) ? 1 : 0)
     const tile = home.current?.querySelector<HTMLButtonElement>(`[data-app="${name}"]`)
-    if (tile) launch(name, tile.firstElementChild as HTMLElement)
+    const source =
+      tile?.firstElementChild ??
+      (folderApps.includes(name) ? home.current?.querySelector('.gp-folder-face') : null)
+    if (source instanceof HTMLElement) launch(name, source, shortcut)
   }
   const phase =
     swipe.gesture?.phase === 'held'
@@ -409,6 +465,7 @@ export function GeniePhone({ volume, change }: AudioProps) {
               if (e.target === e.currentTarget) swipe.bind.onLostPointerCapture(e)
             }}
             onClickCapture={(e) => {
+              if ((e.target as Element).closest('.gp-cc')) return
               if (e.detail && swipe.dragged.current) {
                 e.stopPropagation()
                 swipe.dragged.current = false
@@ -418,125 +475,132 @@ export function GeniePhone({ volume, change }: AudioProps) {
               if (tile) launch(tile.dataset.app!, tile.firstElementChild as HTMLElement)
             }}
           >
-            <GlassScene
-              className="gp-glass"
-              renderer="css"
-              material="regular"
-              appearance="light"
-              specular={false}
-              reducedMotion={reduced}
+            <PhoneControls
+              reduced={reduced}
+              volume={volume}
+              change={change}
+              launch={(name) => openResult(name, true)}
             >
-              <div className="gp-scene" ref={scene}>
-                <picture>
-                  <source srcSet={wallpaperAvif} type="image/avif" />
-                  <img
-                    ref={wallpaperRef}
-                    className="wallpaper"
-                    src={wallpaper}
-                    alt=""
-                    draggable={false}
-                    decoding="async"
-                  />
-                </picture>
-                <div
-                  className="home"
-                  ref={home}
-                  inert={searching || phase === 'open' || phase === 'held'}
-                >
-                  <HomeIcons
-                    wallpaperRef={wallpaperRef}
-                    search={search}
-                    page={page}
-                    setPage={setPage}
-                    folder={folder}
-                    setFolder={setFolder}
-                    reduced={reduced}
-                  />
+              <GlassScene
+                className="gp-glass"
+                renderer="css"
+                material="regular"
+                appearance="light"
+                specular={false}
+                reducedMotion={reduced}
+              >
+                <div className="gp-scene" ref={scene}>
+                  <picture>
+                    <source srcSet={wallpaperAvif} type="image/avif" />
+                    <img
+                      ref={wallpaperRef}
+                      className="wallpaper"
+                      src={wallpaper}
+                      alt=""
+                      draggable={false}
+                      decoding="async"
+                    />
+                  </picture>
+                  <div
+                    className="home"
+                    ref={home}
+                    inert={searching || phase === 'open' || phase === 'held'}
+                  >
+                    <HomeIcons
+                      wallpaperRef={wallpaperRef}
+                      search={search}
+                      page={page}
+                      setPage={setPage}
+                      folder={folder}
+                      setFolder={setFolder}
+                      reduced={reduced}
+                    />
+                  </div>
                 </div>
-              </div>
-            </GlassScene>
-            {searching && (
-              <button
-                className="gp-search-dismiss"
-                aria-label="Dismiss app search"
-                onClick={() => setSearching(false)}
-              />
-            )}
-            <SearchReveal
-              className="gp-spotlight"
-              open={searching}
-              value={query}
-              onChange={setQuery}
-              placeholder="Search apps"
-              onDismiss={() => setSearching(false)}
-              onSubmit={() => {
-                if (results.length) openResult(results[0])
-              }}
-              reducedMotion={reduced}
-            >
-              {searching &&
-                (results.length ? (
-                  results.map((name) => (
-                    <button type="button" key={name} onClick={() => openResult(name)}>
-                      <PhoneIcon name={name} size={53} />
-                      {name}
-                    </button>
-                  ))
-                ) : (
-                  <span>No results</span>
-                ))}
-            </SearchReveal>
-            {stack.flights.map((flight) => {
-              const entry = flight.item
-              const front = entry === app
-              if (!entry || (front && !busy)) return null
-              return (
-                <AppTransition
-                  key={entry.key}
-                  source={entry.source}
-                  device="iphone"
-                  scene={scene}
-                  home={front ? home : undefined}
-                  open={flight.open}
-                  progress={flight.position}
-                  velocity={flight.velocity}
-                  gesture={flight.gesture}
-                  radius={62}
-                  reducedMotion={reduced}
-                  icon={
-                    !entry.widget && (
-                      <div className="iconCover">
-                        <PhoneIcon name={entry.name} size="100%" />
-                      </div>
-                    )
-                  }
-                >
-                  {entry.widget ? (
-                    (morph) => (
+              </GlassScene>
+              {searching && (
+                <button
+                  className="gp-search-dismiss"
+                  aria-label="Dismiss app search"
+                  onClick={() => setSearching(false)}
+                />
+              )}
+              <SearchReveal
+                className="gp-spotlight"
+                open={searching}
+                value={query}
+                onChange={setQuery}
+                placeholder="Search apps"
+                onDismiss={() => setSearching(false)}
+                onSubmit={() => {
+                  if (results.length) openResult(results[0])
+                }}
+                reducedMotion={reduced}
+              >
+                {searching &&
+                  (results.length ? (
+                    results.map((name) => (
+                      <button type="button" key={name} onClick={() => openResult(name)}>
+                        <PhoneIcon name={name} size={53} />
+                        {name}
+                      </button>
+                    ))
+                  ) : (
+                    <span>No results</span>
+                  ))}
+              </SearchReveal>
+              {stack.flights.map((flight) => {
+                const entry = flight.item
+                const front = entry === app
+                if (!entry || (front && !busy)) return null
+                return (
+                  <AppTransition
+                    key={entry.key}
+                    source={entry.source}
+                    device="iphone"
+                    scene={scene}
+                    home={front ? home : undefined}
+                    open={flight.open}
+                    progress={flight.position}
+                    velocity={flight.velocity}
+                    gesture={flight.gesture}
+                    radius={62}
+                    reducedMotion={reduced}
+                    icon={
+                      !entry.widget && (
+                        <div className="iconCover">
+                          <PhoneIcon name={entry.name} size="100%" />
+                        </div>
+                      )
+                    }
+                  >
+                    {entry.widget ? (
+                      (morph) => (
+                        <>
+                          <PhoneWidget name={entry.name} frame={morph} />
+                          <button
+                            className="gp-home"
+                            aria-label="Return to Home Screen"
+                            onClick={close}
+                            style={{ opacity: morph.progress }}
+                          >
+                            <i className="handle" />
+                          </button>
+                        </>
+                      )
+                    ) : (
                       <>
-                        <PhoneWidget name={entry.name} frame={morph} />
-                        <button
-                          className="gp-home"
-                          aria-label="Return to Home Screen"
-                          onClick={close}
-                          style={{ opacity: morph.progress }}
-                        >
+                        <PhoneApp name={entry.name} volume={volume} change={change} />
+                        <button className="gp-home" aria-label="Return to Home Screen" onClick={close}>
                           <i className="handle" />
                         </button>
                       </>
-                    )
-                  ) : (
-                    <>
-                      <PhoneApp name={entry.name} volume={volume} change={change} />
-                      <button className="gp-home" aria-label="Return to Home Screen" onClick={close}>
-                        <i className="handle" />
-                      </button>
-                    </>
-                  )}
-                </AppTransition>
-              )
-            })}
-            <PhoneStatus pad={false} hidden={false} />
+                    )}
+                  </AppTransition>
+                )
+              })}
+              <PhoneStatus pad={false} hidden={false} />
+            </PhoneControls>
           </div>
           <img
             className="iphone17-bezel"

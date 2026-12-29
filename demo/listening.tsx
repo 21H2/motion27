@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, type ReactNode, useEffect, useRef, useState } from 'react'
 import { GlassScene, GlassSurface, GlassVolume } from '../src'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
 import ridge from './media/ridge.jpg'
@@ -59,10 +59,9 @@ function synth(track: (typeof tracks)[number]) {
   }
   return mix.startRendering()
 }
-export function Listening({ volume, change }: { volume: number; change: (v: number) => void }) {
+function usePlayback(volume: number) {
   const [index, setIndex] = useState(0),
-    [playing, play] = useState(false),
-    [mixer, show] = useState(false)
+    [playing, play] = useState(false)
   const audio = useRef<AudioContext | null>(null),
     gain = useRef<GainNode | null>(null)
   const loops = useRef(new Map<number, Promise<AudioBuffer>>())
@@ -130,6 +129,19 @@ export function Listening({ volume, change }: { volume: number; change: (v: numb
       player.stop(ctx.currentTime + 0.18)
     }
   }, [playing, track, index])
+  return { track, next, playing, toggle, error }
+}
+const AudioState = createContext<ReturnType<typeof usePlayback> | null>(null)
+export function PhoneAudio({ volume, children }: { volume: number; children: ReactNode }) {
+  const audio = usePlayback(volume)
+  return <AudioState.Provider value={audio}>{children}</AudioState.Provider>
+}
+export function usePhoneAudio() {
+  return useContext(AudioState)!
+}
+export function Listening({ volume, change }: { volume: number; change: (v: number) => void }) {
+  const [mixer, show] = useState(false)
+  const { track, next, playing, toggle, error } = usePhoneAudio()
   return (
     <GlassScene
       className="m-listen"

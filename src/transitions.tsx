@@ -249,15 +249,29 @@ export function AppTransition({
     for (const key of Object.keys(bg) as (keyof typeof bg)[])
       bg[key] = mix(initial[key], recovery[key], release)
   }
-  // The independent span springs can finish well before the main clock.
-  // Stop filtering at the icon, even while its center is still settling.
-  if (!props.open && a && b && pose) {
+  // The window can be almost icon-sized while still a long way from
+  // its target. Use its center as well as both spans, in viewport units.
+  // The same pose must keep its focus when caught or reversed.
+  if (a && b && pose && (!props.open || live)) {
     const extent = Math.max(
       (pose.width - a.width) / Math.max(1, b.width - a.width),
       (pose.height - a.height) / Math.max(1, b.height - a.height),
     )
-    const t = range(extent, 0.015, 0.16)
+    const offset = Math.hypot(
+      (pose.x - a.x + (pose.width - a.width) / 2) / b.width,
+      (pose.y - a.y + (pose.height - a.height) / 2) / b.height,
+    )
+    const distance = Math.max(extent, offset)
+    const t = range(distance, 0.008, 0.15)
     const strength = t * t * (3 - 2 * t)
+    if (live) {
+      // An early catch has very little expansion but still lifts off the
+      // grid. Blend in the measured defocus over the first few points.
+      const lift = 1 - Math.exp(-live.pull * 85)
+      const peak = b.width * (fromDock ? calibration.dock.blur : calibration.grid.blur)
+      const focus = peak * Math.sqrt(range(distance, 0, 0.34))
+      bg.blur = mix(bg.blur, Math.max(bg.blur, focus), lift)
+    }
     bg.blur *= strength
     bg.dim *= strength
     bg.homeScale = mix(1, bg.homeScale, strength)

@@ -43,6 +43,7 @@
   color: white;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', sans-serif;
 }
+.gp-frame .gp-content,
 .gp-frame .gp-glass,
 .gp-frame .gp-glass.m27g-scene {
   position: absolute;
@@ -83,13 +84,13 @@
 }
 .gp-frame .status {
   z-index: 4;
-  top: 21px;
-  left: 32px;
-  right: 27px;
+  top: 20.5px;
+  left: 44px;
+  right: 32px;
   color: #111;
   text-shadow: none;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 620;
   letter-spacing: -0.02em;
 }
 .gp-frame .status svg.status-indicators {
@@ -127,7 +128,7 @@
   gap: 3px;
 }
 .gp-frame .gp-page-apps {
-  top: 86px;
+  top: 80px;
 }
 .gp-frame .dock {
   display: flex;
@@ -269,49 +270,68 @@
     scale: 0.76;
   }
 }
-.gp-folder-face {
-  width: 60px;
-  height: 60px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 7px;
-}
-.gp-folder-face .app-icon {
-  width: 24px !important;
-}
-.gp-folder-sheet {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.gp-folder-sheet[aria-hidden='false'] {
-  pointer-events: auto;
-}
-.gp-folder-panel {
-  width: 340px;
-  padding: 22px 18px 18px;
-  color: white;
-}
-.gp-folder-panel strong {
-  display: block;
-  text-align: center;
-  font-size: 20px;
-  margin-bottom: 16px;
-}
-.gp-folder-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px 8px;
-}
+.gp-folder-background,
+.gp-folder-sheet,
 .gp-folder-dismiss {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  background: #0005;
+}
+.gp-frame .gp-lens {
+  background: linear-gradient(140deg, #ffffff49, #ffffff20 45%, #ffffff35);
+  backdrop-filter: blur(19px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    inset 0 -1px 1px #fff6,
+    inset 0 0 8px #fff2,
+    0 2px 8px #10102018;
+}
+.gp-folder-face {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 12px);
+  grid-auto-rows: 12px;
+  gap: 5px;
+  padding: 7px;
+}
+.gp-frame .gp-folder-face .app-icon {
+  box-shadow: 0 1px 2px #0002;
+}
+.gp-folder-sheet {
+  z-index: 5;
+  display: grid;
+  place-items: center;
+}
+.gp-folder-panel {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  color: white;
+}
+.gp-folder-panel strong {
+  position: absolute;
+  bottom: calc(100% + 34px);
+  width: 100%;
+  left: 0;
+  text-align: center;
+  font-size: 33px;
+  font-weight: 560;
+  letter-spacing: -1px;
+}
+.gp-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 91px;
+  padding: 37px 24px;
+}
+.gp-frame .gp-folder-grid button {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.gp-folder-dismiss {
+  width: 100%;
+  height: 100%;
 }
 .gp-frame .screen .gp-home {
   position: absolute;
@@ -385,12 +405,14 @@
   outline-offset: 1px;
 }
 .gp-photo-actions {
-  gap: 52px;
+  border-radius: 40px;
+  padding: 3px 12px;
+  gap: 26px;
 }
 .gp-frame .gp-photo-actions button {
   height: 52px;
   width: 52px;
-  background: #232324;
+  justify-content: center;
   border-radius: 50%;
 }
 .gp-browser img {
@@ -414,7 +436,7 @@
   width: 85%;
   border-radius: 26px;
   padding: 14px 20px;
-  background: #272727;
+
   font-size: 17px;
 }
 .gp-controls,
